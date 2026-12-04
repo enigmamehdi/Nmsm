@@ -2,6 +2,7 @@ package com.netstat.speedmonitor.ui
 
 import android.content.Intent
 import android.net.Uri
+import android.provider.Settings
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.preference.ListPreference
@@ -58,6 +59,20 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
         findPreference<ListPreference>("icon_font_style")?.apply {
             summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
+        }
+
+        findPreference<Preference>("floating_overlay_enabled")?.setOnPreferenceChangeListener { _, newValue ->
+            if (newValue == true && !Settings.canDrawOverlays(requireContext())) {
+                startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:" + requireContext().packageName)))
+                false
+            } else true
+        }
+
+        findPreference<Preference>("floating_overlay_permission")?.setOnPreferenceClickListener {
+            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:" + requireContext().packageName)))
+            true
         }
 
         // About section
