@@ -67,6 +67,46 @@
             android:icon="@drawable/ic_pref_arrows"
             app:useSimpleSummaryProvider="true" />
 
+        <EditTextPreference
+            android:key="floating_custom_download_arrow"
+            android:title="@string/pref_custom_download_arrow_title"
+            android:defaultValue="↓"
+            android:dialogMessage="@string/pref_custom_arrow_message" />
+
+        <EditTextPreference
+            android:key="floating_custom_upload_arrow"
+            android:title="@string/pref_custom_upload_arrow_title"
+            android:defaultValue="↑"
+            android:dialogMessage="@string/pref_custom_arrow_message" />
+
+        <ListPreference
+            android:key="floating_download_arrow_color"
+            android:title="@string/pref_download_arrow_color_title"
+            android:defaultValue="match"
+            android:entries="@array/arrow_color_entries"
+            android:entryValues="@array/arrow_color_values"
+            app:useSimpleSummaryProvider="true" />
+
+        <EditTextPreference
+            android:key="floating_download_arrow_custom_color"
+            android:title="@string/pref_download_arrow_custom_color_title"
+            android:defaultValue="#00FFFF"
+            android:inputType="textCapCharacters" />
+
+        <ListPreference
+            android:key="floating_upload_arrow_color"
+            android:title="@string/pref_upload_arrow_color_title"
+            android:defaultValue="match"
+            android:entries="@array/arrow_color_entries"
+            android:entryValues="@array/arrow_color_values"
+            app:useSimpleSummaryProvider="true" />
+
+        <EditTextPreference
+            android:key="floating_upload_arrow_custom_color"
+            android:title="@string/pref_upload_arrow_custom_color_title"
+            android:defaultValue="#00FF00"
+            android:inputType="textCapCharacters" />
+
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -112,6 +152,15 @@
     <PreferenceCategory
         android:title="@string/pref_category_floating"
         app:iconSpaceReserved="true">
+
+        <SeekBarPreference
+            android:key="floating_update_interval"
+            android:title="@string/pref_update_interval_title"
+            android:summary="@string/pref_update_interval_summary"
+            android:defaultValue="750"
+            android:max="5000"
+            app:min="100"
+            app:showSeekBarValue="true" />
 
         <SwitchPreferenceCompat
             android:key="floating_overlay_enabled"
