@@ -89,6 +89,24 @@
             android:entryValues="@array/display_color_values"
             app:useSimpleSummaryProvider="true" />
 
+        <EditTextPreference
+            android:key="floating_download_custom_color"
+            android:title="@string/pref_download_custom_color_title"
+            android:dialogTitle="@string/pref_download_custom_color_title"
+            android:dialogMessage="@string/pref_custom_color_message"
+            android:defaultValue="#00FFFF"
+            android:inputType="textCapCharacters"
+            app:useSimpleSummaryProvider="true" />
+
+        <EditTextPreference
+            android:key="floating_upload_custom_color"
+            android:title="@string/pref_upload_custom_color_title"
+            android:dialogTitle="@string/pref_upload_custom_color_title"
+            android:dialogMessage="@string/pref_custom_color_message"
+            android:defaultValue="#00FF00"
+            android:inputType="textCapCharacters"
+            app:useSimpleSummaryProvider="true" />
+
     </PreferenceCategory>
 
     <PreferenceCategory
