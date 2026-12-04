@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">NetStat</string>
+    <string name="app_name">Nmsm</string>
     <string name="start_monitoring">Start Monitoring</string>
     <string name="stop_monitoring">Stop Monitoring</string>
     <string name="settings">Settings</string>
@@ -8,12 +8,11 @@
     <string name="status_stopped">Monitoring Stopped</string>
     <string name="status_description">Monitor network speed with a floating window</string>
     <string name="start_on_boot">Start on device boot</string>
-    <string name="notification_channel_name">Network Speed</string>
+    <string name="notification_channel_name">Nmsm</string>
     <string name="notification_channel_description">Keeps network monitoring active in the background</string>
-    <string name="notification_title">Network Speed</string>
+    <string name="notification_title">Nmsm</string>
     <string name="notification_permission_required">Notification permission is required to keep background monitoring active</string>
-    <string name="monitoring_started_message">Monitoring started. Speed display may take a few
-        seconds to appear.</string>
+    <string name="monitoring_started_message">Monitoring started. Speed display may take a few seconds to appear.</string>
 
     <!-- Main screen labels -->
     <string name="download_label">Download</string>
@@ -35,13 +34,10 @@
     <string name="pref_category_units">Speed Unit</string>
     <string name="pref_category_arrows">Arrow Style</string>
     <string name="pref_category_speed_colors">Download / Upload Colors</string>
-
     <string name="pref_speed_unit_title">Speed Unit</string>
     <string name="pref_speed_unit_summary">Choose how speed is displayed</string>
-
     <string name="pref_show_download_title">Show Download Speed</string>
     <string name="pref_show_download_summary">Display download speed in the floating window</string>
-
     <string name="pref_show_upload_title">Show Upload Speed</string>
     <string name="pref_show_upload_summary">Display upload speed in the floating window</string>
     <string name="pref_arrow_style_title">Arrow Style</string>
