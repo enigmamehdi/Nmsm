@@ -9,8 +9,7 @@
     <string name="status_description">Monitor network speed with a floating window</string>
     <string name="start_on_boot">Start on device boot</string>
     <string name="notification_channel_name">Network Speed</string>
-    <string name="notification_channel_name_hidden">Network Speed (Hidden)</string>
-    <string name="notification_channel_description">Shows current network upload and download speed</string>
+    <string name="notification_channel_description">Keeps network monitoring active in the background</string>
     <string name="notification_title">Network Speed</string>
     <string name="notification_permission_required">Notification permission is required to show
         network speed</string>
@@ -46,30 +45,10 @@
 
     <string name="pref_show_upload_title">Show Upload Speed</string>
     <string name="pref_show_upload_summary">Display upload speed in the floating window</string>
-
-    <string name="pref_icon_style_title">Icon Style</string>
-    <string name="pref_icon_style_summary">Choose what to show in status bar icon</string>
-
     <string name="pref_arrow_style_title">Arrow Style</string>
     <string name="pref_arrow_style_summary">Choose arrows, triangles, letters, or no direction marker in the floating window.</string>
     <string name="pref_download_color_title">Download text color</string>
     <string name="pref_upload_color_title">Upload text color</string>
-
-    <string name="pref_show_unit_icon_title">Show Unit in Icon</string>
-    <string name="pref_show_unit_icon_summary">Display unit (B, K, M) in status bar icon</string>
-
-    <string name="pref_hide_notification_title">Minimize Notification</string>
-    <string name="pref_hide_notification_summary">Minimize notification content (Android requires it
-        to be visible)</string>
-
-    <string name="pref_icon_size_title">Icon Font Size</string>
-    <string name="pref_icon_size_summary">Size of text in status bar icon</string>
-
-    <string name="pref_icon_color_title">Icon Text Color</string>
-    <string name="pref_icon_color_summary">Supported devices only</string>
-
-    <string name="pref_font_style_title">Font Style</string>
-    <string name="pref_font_style_summary">Bold, italic, or normal text</string>
     <string name="pref_category_floating">Floating Speed Window</string>
     <string name="pref_floating_layout_title">Floating layout</string>
     <string name="pref_floating_layout_summary">Show download and upload on separate rows or side by side</string>
@@ -84,7 +63,6 @@
     <string name="pref_floating_show_unit_summary">Turn off to display only the speed number</string>
     <string name="pref_floating_permission_title">Allow display over other apps</string>
     <string name="pref_floating_permission_summary">Android requires this permission for the floating window.</string>
-    <string name="pref_floating_text_color">Floating text color</string>
     <string name="pref_floating_background_color">Background color</string>
     <string name="pref_floating_background_opacity">Background opacity (%)</string>
     <string name="pref_floating_border_enabled">Show border</string>
