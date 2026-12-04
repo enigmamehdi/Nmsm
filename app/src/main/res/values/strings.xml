@@ -44,6 +44,9 @@
     <string name="pref_arrow_style_summary">Choose arrows, triangles, letters, or no direction marker in the floating window.</string>
     <string name="pref_download_color_title">Download text color</string>
     <string name="pref_upload_color_title">Upload text color</string>
+    <string name="pref_download_custom_color_title">Custom Download color (HEX)</string>
+    <string name="pref_upload_custom_color_title">Custom Upload color (HEX)</string>
+    <string name="pref_custom_color_message">Enter a color in HEX format, for example #FF5722 or #AARRGGBB.</string>
     <string name="pref_category_floating">Floating Speed Window</string>
     <string name="pref_floating_layout_title">Floating layout</string>
     <string name="pref_floating_layout_summary">Show download and upload on separate rows or side by side</string>
