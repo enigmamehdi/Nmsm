@@ -238,7 +238,7 @@ class NetworkMonitorService : Service() {
 
         return NotificationCompat.Builder(this, channelId)
                 .apply {
-                    setSmallIcon(androidx.core.graphics.drawable.IconCompat.createWithBitmap(icon))
+                    setSmallIcon(R.mipmap.ic_launcher)
                     if (!hideNotification) {
                         setContentTitle(getString(R.string.notification_title))
                         setContentText(contentText)
