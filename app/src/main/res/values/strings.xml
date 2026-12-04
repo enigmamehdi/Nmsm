@@ -71,6 +71,10 @@
     <string name="pref_font_style_title">Font Style</string>
     <string name="pref_font_style_summary">Bold, italic, or normal text</string>
     <string name="pref_category_floating">Floating Speed Window</string>
+    <string name="pref_floating_layout_title">Floating layout</string>
+    <string name="pref_floating_layout_summary">Show download and upload on separate rows or side by side</string>
+    <string name="pref_floating_horizontal_spacing_title">Download / Upload spacing</string>
+    <string name="pref_floating_horizontal_spacing_summary">Adjust the gap between download and upload in horizontal layout</string>
     <string name="pref_floating_enabled_title">Enable floating window</string>
     <string name="pref_floating_enabled_summary">Show live download and upload speeds above other apps. Drag it to move.</string>
     <string name="pref_floating_size_title">Floating text size</string>
