@@ -207,14 +207,14 @@
             android:key="floating_upload_x_manual"
             android:title="@string/pref_floating_upload_x_title"
             android:summary="@string/pref_floating_upload_x_summary"
-            android:defaultValue="16"
+            android:defaultValue=""
             android:inputType="numberSigned" />
 
         <EditTextPreference
             android:key="floating_upload_y_manual"
             android:title="@string/pref_floating_upload_y_title"
             android:summary="@string/pref_floating_upload_y_summary"
-            android:defaultValue="164"
+            android:defaultValue=""
             android:inputType="numberSigned" />
 
         <SwitchPreferenceCompat
