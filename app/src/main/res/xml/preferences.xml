@@ -110,12 +110,18 @@
             android:entryValues="@array/floating_layout_values"
             app:useSimpleSummaryProvider="true" />
 
+        <SwitchPreferenceCompat
+            android:key="floating_swap_upload_download"
+            android:title="@string/pref_floating_swap_order_title"
+            android:summary="@string/pref_floating_swap_order_summary"
+            android:defaultValue="false" />
+
         <SeekBarPreference
             android:key="floating_horizontal_spacing"
             android:title="@string/pref_floating_horizontal_spacing_title"
             android:summary="@string/pref_floating_horizontal_spacing_summary"
             android:defaultValue="4"
-            android:max="40"
+            android:max="200"
             app:min="0"
             app:showSeekBarValue="true" />
 
