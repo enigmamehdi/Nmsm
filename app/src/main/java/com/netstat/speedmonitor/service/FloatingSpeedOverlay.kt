@@ -14,7 +14,6 @@ import android.widget.TextView
 import androidx.preference.PreferenceManager
 import com.netstat.speedmonitor.utils.SpeedFormatter
 import kotlin.math.max
-import kotlin.math.min
 
 /** Draggable, density-independent network speed overlay. */
 class FloatingSpeedOverlay(private val context: Context) {
