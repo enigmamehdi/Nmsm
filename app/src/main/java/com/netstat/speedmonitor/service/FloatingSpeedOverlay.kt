@@ -98,10 +98,14 @@ class FloatingSpeedOverlay(private val context: Context) {
             else -> "↑"
         }
         val styledText = SpannableStringBuilder()
-        if (showDown) appendColoredLine(styledText, downMarker, down,
-            resolveColor(prefs.getString("floating_download_color", "cyan") ?: "cyan"))
-        if (showUp) appendColoredLine(styledText, upMarker, up,
-            resolveColor(prefs.getString("floating_upload_color", "green") ?: "green"))
+        val layout = prefs.getString("floating_layout", "vertical") ?: "vertical"
+        val horizontalSpacing = prefs.getInt("floating_horizontal_spacing", 4).coerceIn(0, 40)
+        val separator = if (layout == "horizontal") "\u00A0".repeat(horizontalSpacing) else "\n"
+        if (showDown) appendColoredValue(styledText, downMarker, down,
+            resolveColor(prefs.getString("floating_download_color", "cyan") ?: "cyan"), "")
+        if (showUp) appendColoredValue(styledText, upMarker, up,
+            resolveColor(prefs.getString("floating_upload_color", "green") ?: "green"),
+            if (showDown) separator else "")
         view.text = styledText
         view.textSize = prefs.getInt("floating_font_size", 22).coerceIn(1, 48).toFloat()
         view.setTextColor(Color.WHITE)
@@ -158,17 +162,18 @@ class FloatingSpeedOverlay(private val context: Context) {
         }
     }
 
-    private fun appendColoredLine(
+    private fun appendColoredValue(
         target: SpannableStringBuilder,
         marker: String,
         value: String,
-        color: Int
+        color: Int,
+        separator: String
     ) {
-        if (target.isNotEmpty()) target.append("\n")
-        val lineStart = target.length
+        target.append(separator)
+        val valueStart = target.length
         if (marker.isNotEmpty()) target.append("$marker  ")
         target.append(value)
-        target.setSpan(ForegroundColorSpan(color), lineStart, target.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        target.setSpan(ForegroundColorSpan(color), valueStart, target.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
 
     private fun createBackground(prefs: android.content.SharedPreferences): GradientDrawable {
