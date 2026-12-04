@@ -122,6 +122,31 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:title="@string/pref_category_floating"
+        app:iconSpaceReserved="true">
+
+        <SwitchPreferenceCompat
+            android:key="floating_overlay_enabled"
+            android:title="@string/pref_floating_enabled_title"
+            android:summary="@string/pref_floating_enabled_summary"
+            android:defaultValue="false" />
+
+        <SeekBarPreference
+            android:key="floating_font_size"
+            android:title="@string/pref_floating_size_title"
+            android:defaultValue="22"
+            android:max="48"
+            app:min="12"
+            app:showSeekBarValue="true" />
+
+        <Preference
+            android:key="floating_overlay_permission"
+            android:title="@string/pref_floating_permission_title"
+            android:summary="@string/pref_floating_permission_summary" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:title="@string/pref_category_about"
         app:iconSpaceReserved="true">
 
