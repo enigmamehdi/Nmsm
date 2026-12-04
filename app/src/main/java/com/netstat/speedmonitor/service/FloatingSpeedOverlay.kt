@@ -40,13 +40,9 @@ class FloatingSpeedOverlay(private val context: Context) {
         val view = TextView(context).apply {
             setPadding(dp(12), dp(8), dp(12), dp(8))
             textSize = prefs.getInt("floating_font_size", 22).toFloat()
-            setTextColor(resolveColor(prefs.getString("icon_text_color", "white") ?: "white"))
+            setTextColor(resolveColor(prefs.getString("floating_text_color", "white") ?: "white"))
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            background = GradientDrawable().apply {
-                setColor(0xCC202124.toInt())
-                cornerRadius = dp(12).toFloat()
-                setStroke(dp(1), 0x665FFFFF)
-            }
+            background = createBackground(prefs)
             elevation = dp(8).toFloat()
             contentDescription = "Network speed. Drag to move."
             setOnTouchListener(DragListener())
@@ -85,8 +81,9 @@ class FloatingSpeedOverlay(private val context: Context) {
             if (showDown && showUp) append("\n")
             if (showUp) append("↑  $up")
         }
-        view.textSize = prefs.getInt("floating_font_size", 22).coerceIn(12, 48).toFloat()
-        view.setTextColor(resolveColor(prefs.getString("icon_text_color", "white") ?: "white"))
+        view.textSize = prefs.getInt("floating_font_size", 22).coerceIn(1, 48).toFloat()
+        view.setTextColor(resolveColor(prefs.getString("floating_text_color", "white") ?: "white"))
+        view.background = createBackground(prefs)
         view.visibility = if (showDown || showUp) View.VISIBLE else View.GONE
         try { params?.let { windowManager.updateViewLayout(view, it) } } catch (_: Exception) {}
     }
@@ -129,6 +126,22 @@ class FloatingSpeedOverlay(private val context: Context) {
         }
     }
 
+    private fun createBackground(prefs: android.content.SharedPreferences): GradientDrawable {
+        val colorName = prefs.getString("floating_background_color", "dark") ?: "dark"
+        val opacity = prefs.getInt("floating_background_opacity", 80).coerceIn(0, 100)
+        val base = resolveColor(colorName)
+        val fill = Color.argb((opacity * 255 / 100), Color.red(base), Color.green(base), Color.blue(base))
+        return GradientDrawable().apply {
+            setColor(fill)
+            cornerRadius = dp(12).toFloat()
+            if (prefs.getBoolean("floating_border_enabled", false)) {
+                setStroke(dp(1), resolveColor(prefs.getString("floating_border_color", "white") ?: "white"))
+            } else {
+                setStroke(0, Color.TRANSPARENT)
+            }
+        }
+    }
+
     private fun dp(value: Int): Int = (value * context.resources.displayMetrics.density).toInt()
 
     private fun resolveColor(name: String): Int = when (name) {
@@ -138,6 +151,10 @@ class FloatingSpeedOverlay(private val context: Context) {
         "yellow" -> Color.YELLOW
         "red" -> Color.RED
         "orange" -> Color.rgb(255, 165, 0)
+        "purple" -> Color.rgb(180, 120, 255)
+        "gray" -> Color.GRAY
+        "dark" -> Color.rgb(32, 33, 36)
+        "blue" -> Color.BLUE
         else -> Color.WHITE
     }
 }
