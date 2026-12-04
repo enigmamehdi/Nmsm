@@ -13,7 +13,6 @@ import android.os.IBinder
 import android.os.Looper
 import androidx.core.app.NotificationCompat
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
-import androidx.preference.PreferenceManager
 import com.netstat.speedmonitor.R
 import com.netstat.speedmonitor.ui.MainActivity
 
