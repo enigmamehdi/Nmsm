@@ -40,19 +40,6 @@
         <item>mbps</item>
         <item>MBps</item>
     </string-array>
-
-    <string-array name="icon_style_entries">
-        <item>Combined (Download + Upload)</item>
-        <item>Download Only</item>
-        <item>Upload Only</item>
-    </string-array>
-
-    <string-array name="icon_style_values">
-        <item>combined</item>
-        <item>download_only</item>
-        <item>upload_only</item>
-    </string-array>
-
     <string-array name="arrow_style_entries">
         <item>Arrows (↓ ↑)</item>
         <item>Triangles (▼ ▲)</item>
@@ -85,20 +72,6 @@
         <item>yellow</item>
         <item>red</item>
         <item>orange</item>
-    </string-array>
-
-    <string-array name="font_style_entries">
-        <item>Normal</item>
-        <item>Bold</item>
-        <item>Italic</item>
-        <item>Bold Italic</item>
-    </string-array>
-
-    <string-array name="font_style_values">
-        <item>normal</item>
-        <item>bold</item>
-        <item>italic</item>
-        <item>bold_italic</item>
     </string-array>
     <string-array name="floating_background_color_entries">
         <item>Dark</item>
