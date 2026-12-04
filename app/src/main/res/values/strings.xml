@@ -71,6 +71,8 @@
     <string name="pref_floating_enabled_title">Enable floating window</string>
     <string name="pref_floating_enabled_summary">Show live download and upload speeds above other apps. Drag it to move.</string>
     <string name="pref_floating_size_title">Floating text size</string>
+    <string name="pref_floating_hide_below_1kb">Hide speed below 1 KB/s</string>
+    <string name="pref_floating_hide_below_1kb_summary">Hide download or upload separately whenever its speed is below 1000 bytes per second</string>
     <string name="pref_floating_show_unit">Show speed unit (B/s, KB/s, MB/s)</string>
     <string name="pref_floating_show_unit_summary">Turn off to display only the speed number</string>
     <string name="pref_floating_permission_title">Allow display over other apps</string>
