@@ -5,9 +5,6 @@ import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
-import android.text.SpannableStringBuilder
-import android.text.Spanned
-import android.text.style.ForegroundColorSpan
 import android.provider.Settings
 import android.view.Gravity
 import android.view.MotionEvent
@@ -18,36 +15,43 @@ import androidx.preference.PreferenceManager
 import com.netstat.speedmonitor.utils.SpeedFormatter
 import kotlin.math.max
 
-/** Draggable, density-independent network speed overlay. */
+/** Independently draggable download and upload speed overlays. */
 class FloatingSpeedOverlay(private val context: Context) {
-    private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    private var label: TextView? = null
-    private var params: WindowManager.LayoutParams? = null
-    private var download = 0.0
-    private var upload = 0.0
+    private val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+    private var downView: TextView? = null
+    private var upView: TextView? = null
+    private var downLp: WindowManager.LayoutParams? = null
+    private var upLp: WindowManager.LayoutParams? = null
+    private var downSpeed = 0.0
+    private var upSpeed = 0.0
 
     fun update(downloadSpeed: Double, uploadSpeed: Double) {
-        download = downloadSpeed
-        upload = uploadSpeed
+        downSpeed = downloadSpeed
+        upSpeed = uploadSpeed
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         if (!prefs.getBoolean("floating_overlay_enabled", false) || !Settings.canDrawOverlays(context)) {
             remove()
             return
         }
-        if (label == null) attach()
+        if (downView == null) attach(true)
+        if (upView == null) attach(false)
         render()
     }
 
-    private fun attach() {
+    private fun attach(isDown: Boolean) {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        val xKey = if (isDown) "floating_download_x" else "floating_upload_x"
+        val yKey = if (isDown) "floating_download_y" else "floating_upload_y"
+        val legacyX = prefs.getString("floating_x_manual", null)?.toIntOrNull() ?: prefs.getInt("floating_x", dp(16))
+        val legacyY = prefs.getString("floating_y_manual", null)?.toIntOrNull() ?: prefs.getInt("floating_y", dp(120))
         val view = TextView(context).apply {
-            setPadding(dp(12), dp(8), dp(12), dp(8))
-            textSize = prefs.getInt("floating_font_size", 22).toFloat()
+            setPadding(dp(8), dp(6), dp(8), dp(6))
+            textSize = prefs.getInt("floating_font_size", 22).coerceIn(1, 48).toFloat()
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            background = createBackground(prefs)
+            background = background(prefs)
             elevation = dp(8).toFloat()
-            contentDescription = "Network speed. Drag to move."
-            setOnTouchListener(DragListener())
+            contentDescription = if (isDown) "Download speed. Drag to move." else "Upload speed. Drag to move."
+            setOnTouchListener(DragListener(isDown))
         }
         val lp = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -60,109 +64,84 @@ class FloatingSpeedOverlay(private val context: Context) {
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = readPosition(prefs, "floating_x_manual", "floating_x", dp(16)).coerceAtLeast(0)
-            y = readPosition(prefs, "floating_y_manual", "floating_y", dp(120)).coerceAtLeast(-statusBarHeight())
+            x = prefs.getInt(xKey, legacyX).coerceAtLeast(0)
+            y = prefs.getInt(yKey, legacyY).coerceAtLeast(-statusBarHeight())
         }
         try {
-            windowManager.addView(view, lp)
-            label = view
-            params = lp
-        } catch (_: Exception) {
-            label = null
-            params = null
-        }
+            wm.addView(view, lp)
+            if (isDown) { downView = view; downLp = lp } else { upView = view; upLp = lp }
+        } catch (_: Exception) { }
     }
 
     private fun render() {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        val view = label ?: return
         val unit = prefs.getString("speed_unit", "auto") ?: "auto"
-        val hideBelowOneKb = prefs.getBoolean("floating_hide_below_1kb", false)
-        val showDown = prefs.getBoolean("show_download", true) && (!hideBelowOneKb || download >= 1000.0)
-        val showUp = prefs.getBoolean("show_upload", true) && (!hideBelowOneKb || upload >= 1000.0)
+        val hideLow = prefs.getBoolean("floating_hide_below_1kb", false)
+        val showDown = prefs.getBoolean("show_download", true) && (!hideLow || downSpeed >= 1000.0)
+        val showUp = prefs.getBoolean("show_upload", true) && (!hideLow || upSpeed >= 1000.0)
+        val arrow = prefs.getString("arrow_style", "arrows") ?: "arrows"
+        val downMark = when (arrow) { "triangles" -> "▼"; "letters" -> "D"; "none" -> ""; else -> "↓" }
+        val upMark = when (arrow) { "triangles" -> "▲"; "letters" -> "U"; "none" -> ""; else -> "↑" }
         val showUnit = prefs.getBoolean("floating_show_unit", true)
-        val down = SpeedFormatter.format(download, unit).let { if (showUnit) it else it.replace(Regex("\\s*[KMGT]?B/s$|\\s*[KMGT]?bps$", RegexOption.IGNORE_CASE), "") }
-        val up = SpeedFormatter.format(upload, unit).let { if (showUnit) it else it.replace(Regex("\\s*[KMGT]?B/s$|\\s*[KMGT]?bps$", RegexOption.IGNORE_CASE), "") }
-        val arrowStyle = prefs.getString("arrow_style", "arrows") ?: "arrows"
-        val downMarker = when (arrowStyle) {
-            "triangles" -> "▼"
-            "letters" -> "D"
-            "none" -> ""
-            else -> "↓"
+        fun formatted(speed: Double): String {
+            val value = SpeedFormatter.format(speed, unit)
+            return if (showUnit) value else value.replace(Regex("\\s*[KMGT]?B/s$|\\s*[KMGT]?bps$", RegexOption.IGNORE_CASE), "")
         }
-        val upMarker = when (arrowStyle) {
-            "triangles" -> "▲"
-            "letters" -> "U"
-            "none" -> ""
-            else -> "↑"
+        downView?.apply {
+            text = listOf(downMark, formatted(downSpeed)).filter { it.isNotEmpty() }.joinToString("  ")
+            setTextColor(speedColor(prefs, true))
+            textSize = prefs.getInt("floating_font_size", 22).coerceIn(1, 48).toFloat()
+            background = this@FloatingSpeedOverlay.background(prefs)
+            visibility = if (showDown) View.VISIBLE else View.GONE
         }
-        val styledText = SpannableStringBuilder()
-        val layout = prefs.getString("floating_layout", "vertical") ?: "vertical"
-        val horizontalSpacing = prefs.getInt("floating_horizontal_spacing", 4).coerceIn(0, 200)
-        val separator = if (layout == "horizontal") "\u00A0".repeat(horizontalSpacing) else "\n"
-        val swapOrder = prefs.getBoolean("floating_swap_upload_download", false)
-        val first = if (swapOrder) Triple(showUp, upMarker, up to resolveColor(prefs.getString("floating_upload_color", "green") ?: "green"))
-                    else Triple(showDown, downMarker, down to resolveColor(prefs.getString("floating_download_color", "cyan") ?: "cyan"))
-        val second = if (swapOrder) Triple(showDown, downMarker, down to resolveColor(prefs.getString("floating_download_color", "cyan") ?: "cyan"))
-                     else Triple(showUp, upMarker, up to resolveColor(prefs.getString("floating_upload_color", "green") ?: "green"))
-        var hasFirst = false
-        if (first.first) {
-            appendColoredValue(styledText, first.second, first.third.first, first.third.second, "")
-            hasFirst = true
+        upView?.apply {
+            text = listOf(upMark, formatted(upSpeed)).filter { it.isNotEmpty() }.joinToString("  ")
+            setTextColor(speedColor(prefs, false))
+            textSize = prefs.getInt("floating_font_size", 22).coerceIn(1, 48).toFloat()
+            background = this@FloatingSpeedOverlay.background(prefs)
+            visibility = if (showUp) View.VISIBLE else View.GONE
         }
-        if (second.first) {
-            appendColoredValue(styledText, second.second, second.third.first, second.third.second,
-                if (hasFirst) separator else "")
+        // Apply spacing and the selected initial layout until the user moves either label.
+        val baseX = prefs.getString("floating_x_manual", null)?.toIntOrNull() ?: prefs.getInt("floating_x", dp(16))
+        val baseY = prefs.getString("floating_y_manual", null)?.toIntOrNull() ?: prefs.getInt("floating_y", dp(120))
+        val horizontal = prefs.getString("floating_layout", "vertical") == "horizontal"
+        val spacing = prefs.getInt("floating_horizontal_spacing", 40).coerceIn(40, 200)
+        downView?.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+        val width = downView?.measuredWidth ?: dp(100)
+        val height = downView?.measuredHeight ?: dp(40)
+        downLp?.let { lp ->
+            if (!prefs.contains("floating_download_x")) lp.x = baseX.coerceAtLeast(0)
+            if (!prefs.contains("floating_download_y")) lp.y = baseY.coerceAtLeast(-statusBarHeight())
+            try { wm.updateViewLayout(downView, lp) } catch (_: Exception) {}
         }
-        view.text = styledText
-        view.textSize = prefs.getInt("floating_font_size", 22).coerceIn(1, 48).toFloat()
-        view.setTextColor(Color.WHITE)
-        view.background = createBackground(prefs)
-        view.visibility = if (showDown || showUp) View.VISIBLE else View.GONE
-        params?.let { lp ->
-            lp.x = readPosition(prefs, "floating_x_manual", "floating_x", lp.x).coerceAtLeast(0)
-            lp.y = readPosition(prefs, "floating_y_manual", "floating_y", lp.y).coerceAtLeast(-statusBarHeight())
-            try { windowManager.updateViewLayout(view, lp) } catch (_: Exception) {}
+        upLp?.let { lp ->
+            if (!prefs.contains("floating_upload_x")) lp.x = if (horizontal) baseX + width + dp(spacing) else baseX
+            if (!prefs.contains("floating_upload_y")) lp.y = if (horizontal) baseY else baseY + height + dp(4)
+            try { wm.updateViewLayout(upView, lp) } catch (_: Exception) {}
         }
     }
 
-    fun remove() {
-        val view = label ?: return
-        try { windowManager.removeView(view) } catch (_: Exception) {}
-        label = null
-        params = null
-    }
-
-    private inner class DragListener : View.OnTouchListener {
-        private var downX = 0
-        private var downY = 0
-        private var touchX = 0f
-        private var touchY = 0f
+    private inner class DragListener(private val isDown: Boolean) : View.OnTouchListener {
+        private var startX = 0
+        private var startY = 0
+        private var rawX = 0f
+        private var rawY = 0f
         override fun onTouch(v: View, event: MotionEvent): Boolean {
-            val lp = params ?: return false
+            val lp = if (isDown) downLp else upLp
+            lp ?: return false
+            val xKey = if (isDown) "floating_download_x" else "floating_upload_x"
+            val yKey = if (isDown) "floating_download_y" else "floating_upload_y"
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
-                    downX = lp.x
-                    downY = lp.y
-                    touchX = event.rawX
-                    touchY = event.rawY
+                    startX = lp.x; startY = lp.y; rawX = event.rawX; rawY = event.rawY
                     return true
                 }
-                MotionEvent.ACTION_MOVE -> {
-                    lp.x = max(0, downX + (event.rawX - touchX).toInt())
-                    lp.y = max(-statusBarHeight(), downY + (event.rawY - touchY).toInt())
+                MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP -> {
+                    lp.x = max(0, startX + (event.rawX - rawX).toInt())
+                    lp.y = max(-statusBarHeight(), startY + (event.rawY - rawY).toInt())
                     PreferenceManager.getDefaultSharedPreferences(context).edit()
-                        .putInt("floating_x", lp.x).putInt("floating_y", lp.y)
-                        .putString("floating_x_manual", lp.x.toString())
-                        .putString("floating_y_manual", lp.y.toString()).apply()
-                    try { windowManager.updateViewLayout(v, lp) } catch (_: Exception) {}
-                    return true
-                }
-                MotionEvent.ACTION_UP -> {
-                    PreferenceManager.getDefaultSharedPreferences(context).edit()
-                        .putInt("floating_x", lp.x).putInt("floating_y", lp.y)
-                        .putString("floating_x_manual", lp.x.toString())
-                        .putString("floating_y_manual", lp.y.toString()).apply()
+                        .putInt(xKey, lp.x).putInt(yKey, lp.y).apply()
+                    try { wm.updateViewLayout(v, lp) } catch (_: Exception) {}
                     return true
                 }
             }
@@ -170,59 +149,53 @@ class FloatingSpeedOverlay(private val context: Context) {
         }
     }
 
-    private fun appendColoredValue(
-        target: SpannableStringBuilder,
-        marker: String,
-        value: String,
-        color: Int,
-        separator: String
-    ) {
-        target.append(separator)
-        val valueStart = target.length
-        if (marker.isNotEmpty()) target.append("$marker  ")
-        target.append(value)
-        target.setSpan(ForegroundColorSpan(color), valueStart, target.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    private fun speedColor(prefs: android.content.SharedPreferences, isDown: Boolean): Int {
+        val key = if (isDown) "floating_download_color" else "floating_upload_color"
+        val customKey = if (isDown) "floating_download_custom_color" else "floating_upload_custom_color"
+        val default = if (isDown) "cyan" else "green"
+        val selected = prefs.getString(key, default) ?: default
+        val raw = if (selected == "custom") prefs.getString(customKey, if (isDown) "#00FFFF" else "#00FF00") ?: "#FFFFFF" else selected
+        return parseColor(raw)
     }
 
-    private fun createBackground(prefs: android.content.SharedPreferences): GradientDrawable {
-        val colorName = prefs.getString("floating_background_color", "dark") ?: "dark"
+    private fun background(prefs: android.content.SharedPreferences): GradientDrawable {
         val opacity = prefs.getInt("floating_background_opacity", 80).coerceIn(0, 100)
-        val base = resolveColor(colorName)
-        val fill = Color.argb((opacity * 255 / 100), Color.red(base), Color.green(base), Color.blue(base))
+        val base = parseColor(prefs.getString("floating_background_color", "dark") ?: "dark")
+        val fill = Color.argb(opacity * 255 / 100, Color.red(base), Color.green(base), Color.blue(base))
         return GradientDrawable().apply {
             setColor(fill)
             cornerRadius = dp(12).toFloat()
             if (prefs.getBoolean("floating_border_enabled", false)) {
-                setStroke(dp(1), resolveColor(prefs.getString("floating_border_color", "white") ?: "white"))
-            } else {
-                setStroke(0, Color.TRANSPARENT)
-            }
+                setStroke(dp(1), parseColor(prefs.getString("floating_border_color", "white") ?: "white"))
+            } else setStroke(0, Color.TRANSPARENT)
         }
     }
 
-    private fun readPosition(prefs: android.content.SharedPreferences, manualKey: String, legacyKey: String, fallback: Int): Int {
-        val manual = prefs.getString(manualKey, null)?.toIntOrNull()
-        return manual ?: prefs.getInt(legacyKey, fallback)
+    private fun parseColor(value: String): Int = try {
+        if (value.startsWith("#")) Color.parseColor(value) else when (value.lowercase()) {
+            "black" -> Color.BLACK
+            "green" -> Color.GREEN
+            "cyan" -> Color.CYAN
+            "yellow" -> Color.YELLOW
+            "red" -> Color.RED
+            "orange" -> Color.rgb(255, 165, 0)
+            "purple" -> Color.rgb(180, 120, 255)
+            "gray" -> Color.GRAY
+            "dark" -> Color.rgb(32, 33, 36)
+            "blue" -> Color.BLUE
+            else -> Color.WHITE
+        }
+    } catch (_: IllegalArgumentException) { Color.WHITE }
+
+    fun remove() {
+        downView?.let { try { wm.removeView(it) } catch (_: Exception) {} }
+        upView?.let { try { wm.removeView(it) } catch (_: Exception) {} }
+        downView = null; upView = null; downLp = null; upLp = null
     }
 
     private fun statusBarHeight(): Int {
         val id = context.resources.getIdentifier("status_bar_height", "dimen", "android")
         return if (id != 0) context.resources.getDimensionPixelSize(id) else dp(24)
     }
-
     private fun dp(value: Int): Int = (value * context.resources.displayMetrics.density).toInt()
-
-    private fun resolveColor(name: String): Int = when (name) {
-        "black" -> Color.BLACK
-        "green" -> Color.GREEN
-        "cyan" -> Color.CYAN
-        "yellow" -> Color.YELLOW
-        "red" -> Color.RED
-        "orange" -> Color.rgb(255, 165, 0)
-        "purple" -> Color.rgb(180, 120, 255)
-        "gray" -> Color.GRAY
-        "dark" -> Color.rgb(32, 33, 36)
-        "blue" -> Color.BLUE
-        else -> Color.WHITE
-    }
 }
