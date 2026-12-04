@@ -101,6 +101,24 @@
             android:summary="@string/pref_floating_enabled_summary"
             android:defaultValue="false" />
 
+        <ListPreference
+            android:key="floating_layout"
+            android:title="@string/pref_floating_layout_title"
+            android:summary="@string/pref_floating_layout_summary"
+            android:defaultValue="vertical"
+            android:entries="@array/floating_layout_entries"
+            android:entryValues="@array/floating_layout_values"
+            app:useSimpleSummaryProvider="true" />
+
+        <SeekBarPreference
+            android:key="floating_horizontal_spacing"
+            android:title="@string/pref_floating_horizontal_spacing_title"
+            android:summary="@string/pref_floating_horizontal_spacing_summary"
+            android:defaultValue="4"
+            android:max="40"
+            app:min="0"
+            app:showSeekBarValue="true" />
+
         <SwitchPreferenceCompat
             android:key="floating_hide_below_1kb"
             android:title="@string/pref_floating_hide_below_1kb"
