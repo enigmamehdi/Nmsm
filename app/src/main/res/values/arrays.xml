@@ -91,4 +91,22 @@
         <item>italic</item>
         <item>bold_italic</item>
     </string-array>
+    <string-array name="floating_background_color_entries">
+        <item>Dark</item>
+        <item>Black</item>
+        <item>White</item>
+        <item>Blue</item>
+        <item>Green</item>
+        <item>Gray</item>
+        <item>Purple</item>
+    </string-array>
+    <string-array name="floating_background_color_values">
+        <item>dark</item>
+        <item>black</item>
+        <item>white</item>
+        <item>blue</item>
+        <item>green</item>
+        <item>gray</item>
+        <item>purple</item>
+    </string-array>
 </resources>
