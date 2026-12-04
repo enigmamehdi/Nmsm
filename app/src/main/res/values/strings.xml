@@ -51,7 +51,7 @@
     <string name="pref_floating_layout_title">Floating layout</string>
     <string name="pref_floating_layout_summary">Show download and upload on separate rows or side by side</string>
     <string name="pref_floating_horizontal_spacing_title">Download / Upload spacing</string>
-    <string name="pref_floating_horizontal_spacing_summary">Adjust the gap between download and upload in horizontal layout (0–200)</string>
+    <string name="pref_floating_horizontal_spacing_summary">Adjust the gap between download and upload in horizontal layout (40–200)</string>
     <string name="pref_floating_swap_order_title">Swap Download / Upload order</string>
     <string name="pref_floating_swap_order_summary">Reverse the position of download and upload in the floating window</string>
     <string name="pref_floating_enabled_title">Enable floating window</string>
