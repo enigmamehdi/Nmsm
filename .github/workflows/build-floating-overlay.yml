@@ -20,12 +20,10 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: gradle
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-      - name: Install Android SDK 36
-        run: sdkmanager --install "platforms;android-36" "build-tools;36.0.0"
+      - name: Grant execute permission
+        run: chmod +x gradlew
       - name: Build debug APK
-        run: chmod +x gradlew && ./gradlew --no-daemon clean assembleDebug
+        run: ./gradlew --no-daemon clean assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
