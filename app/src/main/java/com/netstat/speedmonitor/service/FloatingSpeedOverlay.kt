@@ -45,7 +45,7 @@ class FloatingSpeedOverlay(private val context: Context) {
             background = GradientDrawable().apply {
                 setColor(0xCC202124.toInt())
                 cornerRadius = dp(12).toFloat()
-                setStroke(dp(1), 0x665FFFFFF)
+                setStroke(dp(1), 0x665FFFFF)
             }
             elevation = dp(8).toFloat()
             contentDescription = "Network speed. Drag to move."
