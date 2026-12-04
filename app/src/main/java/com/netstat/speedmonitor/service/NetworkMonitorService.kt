@@ -24,7 +24,6 @@ class NetworkMonitorService : Service() {
         const val ACTION_SPEED_UPDATE = "com.netstat.speedmonitor.SPEED_UPDATE"
         const val EXTRA_DOWNLOAD_SPEED = "download_speed"
         const val EXTRA_UPLOAD_SPEED = "upload_speed"
-        private const val UPDATE_INTERVAL = 750L
         private const val ZERO_THRESHOLD = 3 // Show 0 after this many consecutive zero readings
 
         fun start(context: Context) {
@@ -53,7 +52,9 @@ class NetworkMonitorService : Service() {
             object : Runnable {
                 override fun run() {
                     updateSpeeds()
-                    handler.postDelayed(this, UPDATE_INTERVAL)
+                    val interval = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this@NetworkMonitorService)
+                        .getInt("floating_update_interval", 750).coerceIn(100, 5000)
+                    handler.postDelayed(this, interval.toLong())
                 }
             }
 
@@ -150,7 +151,7 @@ class NetworkMonitorService : Service() {
         )
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_nmsm)
             .setContentTitle(getString(R.string.notification_title))
             .setContentText(getString(R.string.notification_channel_description))
             .setContentIntent(pendingIntent)
