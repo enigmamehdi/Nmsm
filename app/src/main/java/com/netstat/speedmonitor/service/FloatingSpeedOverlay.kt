@@ -11,6 +11,9 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.TextView
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import androidx.preference.PreferenceManager
 import com.netstat.speedmonitor.utils.SpeedFormatter
 import kotlin.math.max
@@ -80,22 +83,30 @@ class FloatingSpeedOverlay(private val context: Context) {
         val showDown = prefs.getBoolean("show_download", true) && (!hideLow || downSpeed >= 1000.0)
         val showUp = prefs.getBoolean("show_upload", true) && (!hideLow || upSpeed >= 1000.0)
         val arrow = prefs.getString("arrow_style", "arrows") ?: "arrows"
-        val downMark = when (arrow) { "triangles" -> "▼"; "letters" -> "D"; "none" -> ""; else -> "↓" }
-        val upMark = when (arrow) { "triangles" -> "▲"; "letters" -> "U"; "none" -> ""; else -> "↑" }
+        val downMark = when (arrow) {
+            "triangles" -> "▼"; "letters" -> "D"; "none" -> ""
+            "custom" -> prefs.getString("floating_custom_download_arrow", "↓") ?: "↓"
+            else -> "↓"
+        }
+        val upMark = when (arrow) {
+            "triangles" -> "▲"; "letters" -> "U"; "none" -> ""
+            "custom" -> prefs.getString("floating_custom_upload_arrow", "↑") ?: "↑"
+            else -> "↑"
+        }
         val showUnit = prefs.getBoolean("floating_show_unit", true)
         fun formatted(speed: Double): String {
             val value = SpeedFormatter.format(speed, unit)
             return if (showUnit) value else value.replace(Regex("\\s*[KMGT]?B/s$|\\s*[KMGT]?bps$", RegexOption.IGNORE_CASE), "")
         }
         downView?.apply {
-            text = listOf(downMark, formatted(downSpeed)).filter { it.isNotEmpty() }.joinToString("  ")
+            text = composeLabel(downMark, formatted(downSpeed), speedColor(prefs, true), arrowColor(prefs, true))
             setTextColor(speedColor(prefs, true))
             textSize = prefs.getInt("floating_font_size", 22).coerceIn(1, 48).toFloat()
             background = this@FloatingSpeedOverlay.background(prefs)
             visibility = if (showDown) View.VISIBLE else View.GONE
         }
         upView?.apply {
-            text = listOf(upMark, formatted(upSpeed)).filter { it.isNotEmpty() }.joinToString("  ")
+            text = composeLabel(upMark, formatted(upSpeed), speedColor(prefs, false), arrowColor(prefs, false))
             setTextColor(speedColor(prefs, false))
             textSize = prefs.getInt("floating_font_size", 22).coerceIn(1, 48).toFloat()
             background = this@FloatingSpeedOverlay.background(prefs)
@@ -147,6 +158,25 @@ class FloatingSpeedOverlay(private val context: Context) {
             }
             return false
         }
+    }
+
+
+    private fun composeLabel(marker: String, speed: String, speedColor: Int, markerColor: Int): CharSequence {
+        if (marker.isEmpty()) return speed
+        val value = "$marker  $speed"
+        return SpannableString(value).apply {
+            setSpan(ForegroundColorSpan(markerColor), 0, marker.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(ForegroundColorSpan(speedColor), marker.length + 2, value.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+    }
+
+    private fun arrowColor(prefs: android.content.SharedPreferences, isDown: Boolean): Int {
+        val key = if (isDown) "floating_download_arrow_color" else "floating_upload_arrow_color"
+        val customKey = if (isDown) "floating_download_arrow_custom_color" else "floating_upload_arrow_custom_color"
+        val selected = prefs.getString(key, "match") ?: "match"
+        if (selected == "match") return speedColor(prefs, isDown)
+        val raw = if (selected == "custom") prefs.getString(customKey, if (isDown) "#00FFFF" else "#00FF00") ?: "#FFFFFF" else selected
+        return parseColor(raw)
     }
 
     private fun speedColor(prefs: android.content.SharedPreferences, isDown: Boolean): Int {
