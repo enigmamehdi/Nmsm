@@ -137,6 +137,22 @@
             android:summary="@string/pref_floating_hide_below_1kb_summary"
             android:defaultValue="false" />
 
+        <EditTextPreference
+            android:key="floating_x_manual"
+            android:title="@string/pref_floating_x_title"
+            android:dialogTitle="@string/pref_floating_x_title"
+            android:summary="@string/pref_floating_x_summary"
+            android:defaultValue="16"
+            android:inputType="numberSigned" />
+
+        <EditTextPreference
+            android:key="floating_y_manual"
+            android:title="@string/pref_floating_y_title"
+            android:dialogTitle="@string/pref_floating_y_title"
+            android:summary="@string/pref_floating_y_summary"
+            android:defaultValue="120"
+            android:inputType="numberSigned" />
+
         <SwitchPreferenceCompat
             android:key="floating_show_unit"
             android:title="@string/pref_floating_show_unit"
