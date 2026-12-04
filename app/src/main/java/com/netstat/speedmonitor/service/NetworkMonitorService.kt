@@ -234,21 +234,6 @@ class NetworkMonitorService : Service() {
                         PendingIntent.FLAG_IMMUTABLE
                 )
 
-        val icon =
-                createSpeedIcon(
-                        downloadSpeed,
-                        uploadSpeed,
-                        iconStyle,
-                        arrowStyle,
-                        showUnitInIcon,
-                        fontSize,
-                        showDownload,
-                        showUpload,
-                        unit,
-                        textColor,
-                        fontStyle
-                )
-
         val channelId = if (hideNotification) CHANNEL_ID_HIDDEN else CHANNEL_ID
 
         return NotificationCompat.Builder(this, channelId)
