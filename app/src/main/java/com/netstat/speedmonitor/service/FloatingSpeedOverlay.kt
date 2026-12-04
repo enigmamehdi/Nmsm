@@ -1,0 +1,143 @@
+package com.netstat.speedmonitor.service
+
+import android.content.Context
+import android.graphics.Color
+import android.graphics.PixelFormat
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.provider.Settings
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.view.WindowManager
+import android.widget.TextView
+import androidx.preference.PreferenceManager
+import com.netstat.speedmonitor.utils.SpeedFormatter
+import kotlin.math.max
+
+/** Draggable, density-independent network speed overlay. */
+class FloatingSpeedOverlay(private val context: Context) {
+    private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+    private var label: TextView? = null
+    private var params: WindowManager.LayoutParams? = null
+    private var download = 0.0
+    private var upload = 0.0
+
+    fun update(downloadSpeed: Double, uploadSpeed: Double) {
+        download = downloadSpeed
+        upload = uploadSpeed
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        if (!prefs.getBoolean("floating_overlay_enabled", false) || !Settings.canDrawOverlays(context)) {
+            remove()
+            return
+        }
+        if (label == null) attach()
+        render()
+    }
+
+    private fun attach() {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        val view = TextView(context).apply {
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            textSize = prefs.getInt("floating_font_size", 22).toFloat()
+            setTextColor(resolveColor(prefs.getString("icon_text_color", "white") ?: "white"))
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            background = GradientDrawable().apply {
+                setColor(0xCC202124.toInt())
+                cornerRadius = dp(12).toFloat()
+                setStroke(dp(1), 0x665FFFFFF)
+            }
+            elevation = dp(8).toFloat()
+            contentDescription = "Network speed. Drag to move."
+            setOnTouchListener(DragListener())
+        }
+        val lp = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = prefs.getInt("floating_x", dp(16)).coerceAtLeast(0)
+            y = prefs.getInt("floating_y", dp(120)).coerceAtLeast(0)
+        }
+        try {
+            windowManager.addView(view, lp)
+            label = view
+            params = lp
+        } catch (_: Exception) {
+            label = null
+            params = null
+        }
+    }
+
+    private fun render() {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        val view = label ?: return
+        val unit = prefs.getString("speed_unit", "auto") ?: "auto"
+        val showDown = prefs.getBoolean("show_download", true)
+        val showUp = prefs.getBoolean("show_upload", true)
+        val down = SpeedFormatter.format(download, unit)
+        val up = SpeedFormatter.format(upload, unit)
+        view.text = buildString {
+            if (showDown) append("↓  $down")
+            if (showDown && showUp) append("\n")
+            if (showUp) append("↑  $up")
+        }
+        view.textSize = prefs.getInt("floating_font_size", 22).coerceIn(12, 48).toFloat()
+        view.setTextColor(resolveColor(prefs.getString("icon_text_color", "white") ?: "white"))
+        view.visibility = if (showDown || showUp) View.VISIBLE else View.GONE
+        try { params?.let { windowManager.updateViewLayout(view, it) } } catch (_: Exception) {}
+    }
+
+    fun remove() {
+        val view = label ?: return
+        try { windowManager.removeView(view) } catch (_: Exception) {}
+        label = null
+        params = null
+    }
+
+    private inner class DragListener : View.OnTouchListener {
+        private var downX = 0
+        private var downY = 0
+        private var touchX = 0f
+        private var touchY = 0f
+        override fun onTouch(v: View, event: MotionEvent): Boolean {
+            val lp = params ?: return false
+            when (event.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    downX = lp.x
+                    downY = lp.y
+                    touchX = event.rawX
+                    touchY = event.rawY
+                    return true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    lp.x = max(0, downX + (event.rawX - touchX).toInt())
+                    lp.y = max(0, downY + (event.rawY - touchY).toInt())
+                    try { windowManager.updateViewLayout(v, lp) } catch (_: Exception) {}
+                    return true
+                }
+                MotionEvent.ACTION_UP -> {
+                    PreferenceManager.getDefaultSharedPreferences(context).edit()
+                        .putInt("floating_x", lp.x).putInt("floating_y", lp.y).apply()
+                    return true
+                }
+            }
+            return false
+        }
+    }
+
+    private fun dp(value: Int): Int = (value * context.resources.displayMetrics.density).toInt()
+
+    private fun resolveColor(name: String): Int = when (name) {
+        "black" -> Color.BLACK
+        "green" -> Color.GREEN
+        "cyan" -> Color.CYAN
+        "yellow" -> Color.YELLOW
+        "red" -> Color.RED
+        "orange" -> Color.rgb(255, 165, 0)
+        else -> Color.WHITE
+    }
+}
