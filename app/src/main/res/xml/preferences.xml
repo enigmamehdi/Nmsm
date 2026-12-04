@@ -77,16 +77,16 @@
             android:key="floating_download_color"
             android:title="@string/pref_download_color_title"
             android:defaultValue="cyan"
-            android:entries="@array/icon_color_entries"
-            android:entryValues="@array/icon_color_values"
+            android:entries="@array/display_color_entries"
+            android:entryValues="@array/display_color_values"
             app:useSimpleSummaryProvider="true" />
 
         <ListPreference
             android:key="floating_upload_color"
             android:title="@string/pref_upload_color_title"
             android:defaultValue="green"
-            android:entries="@array/icon_color_entries"
-            android:entryValues="@array/icon_color_values"
+            android:entries="@array/display_color_entries"
+            android:entryValues="@array/display_color_values"
             app:useSimpleSummaryProvider="true" />
 
     </PreferenceCategory>
@@ -180,8 +180,8 @@
             android:key="floating_border_color"
             android:title="@string/pref_floating_border_color"
             android:defaultValue="white"
-            android:entries="@array/icon_color_entries"
-            android:entryValues="@array/icon_color_values"
+            android:entries="@array/display_color_entries"
+            android:entryValues="@array/display_color_values"
             app:useSimpleSummaryProvider="true" />
 
         <Preference
