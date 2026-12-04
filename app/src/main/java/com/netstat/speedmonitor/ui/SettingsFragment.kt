@@ -60,7 +60,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 val intent =
                         Intent(
                                 Intent.ACTION_VIEW,
-                                Uri.parse("https://github.com/MatanelP/net-stat")
+                                Uri.parse("https://github.com/enigmamehdi/net-stat")
                         )
                 startActivity(intent)
                 true
