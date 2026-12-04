@@ -71,6 +71,8 @@
     <string name="pref_floating_enabled_title">Enable floating window</string>
     <string name="pref_floating_enabled_summary">Show live download and upload speeds above other apps. Drag it to move.</string>
     <string name="pref_floating_size_title">Floating text size</string>
+    <string name="pref_floating_show_unit">Show speed unit (B/s, KB/s, MB/s)</string>
+    <string name="pref_floating_show_unit_summary">Turn off to display only the speed number</string>
     <string name="pref_floating_permission_title">Allow display over other apps</string>
     <string name="pref_floating_permission_summary">Android requires this permission for the floating window.</string>
     <string name="pref_floating_text_color">Floating text color</string>
