@@ -5,6 +5,9 @@ import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import android.provider.Settings
 import android.view.Gravity
 import android.view.MotionEvent
@@ -81,13 +84,27 @@ class FloatingSpeedOverlay(private val context: Context) {
         val showUnit = prefs.getBoolean("floating_show_unit", true)
         val down = SpeedFormatter.format(download, unit).let { if (showUnit) it else it.replace(Regex("\\s*[KMGT]?B/s$|\\s*[KMGT]?bps$", RegexOption.IGNORE_CASE), "") }
         val up = SpeedFormatter.format(upload, unit).let { if (showUnit) it else it.replace(Regex("\\s*[KMGT]?B/s$|\\s*[KMGT]?bps$", RegexOption.IGNORE_CASE), "") }
-        view.text = buildString {
-            if (showDown) append("↓  $down")
-            if (showDown && showUp) append("\n")
-            if (showUp) append("↑  $up")
+        val arrowStyle = prefs.getString("arrow_style", "arrows") ?: "arrows"
+        val downMarker = when (arrowStyle) {
+            "triangles" -> "▼"
+            "letters" -> "D"
+            "none" -> ""
+            else -> "↓"
         }
+        val upMarker = when (arrowStyle) {
+            "triangles" -> "▲"
+            "letters" -> "U"
+            "none" -> ""
+            else -> "↑"
+        }
+        val styledText = SpannableStringBuilder()
+        if (showDown) appendColoredLine(styledText, downMarker, down,
+            resolveColor(prefs.getString("floating_download_color", "cyan") ?: "cyan"))
+        if (showUp) appendColoredLine(styledText, upMarker, up,
+            resolveColor(prefs.getString("floating_upload_color", "green") ?: "green"))
+        view.text = styledText
         view.textSize = prefs.getInt("floating_font_size", 22).coerceIn(1, 48).toFloat()
-        view.setTextColor(resolveColor(prefs.getString("floating_text_color", "white") ?: "white"))
+        view.setTextColor(Color.WHITE)
         view.background = createBackground(prefs)
         view.visibility = if (showDown || showUp) View.VISIBLE else View.GONE
         params?.let { lp ->
@@ -139,6 +156,19 @@ class FloatingSpeedOverlay(private val context: Context) {
             }
             return false
         }
+    }
+
+    private fun appendColoredLine(
+        target: SpannableStringBuilder,
+        marker: String,
+        value: String,
+        color: Int
+    ) {
+        if (target.isNotEmpty()) target.append("\n")
+        val lineStart = target.length
+        if (marker.isNotEmpty()) target.append("$marker  ")
+        target.append(value)
+        target.setSpan(ForegroundColorSpan(color), lineStart, target.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
 
     private fun createBackground(prefs: android.content.SharedPreferences): GradientDrawable {
