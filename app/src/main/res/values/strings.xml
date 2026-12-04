@@ -11,8 +11,7 @@
     <string name="notification_channel_name">Network Speed</string>
     <string name="notification_channel_description">Keeps network monitoring active in the background</string>
     <string name="notification_title">Network Speed</string>
-    <string name="notification_permission_required">Notification permission is required to show
-        network speed</string>
+    <string name="notification_permission_required">Notification permission is required to keep background monitoring active</string>
     <string name="monitoring_started_message">Monitoring started. Speed display may take a few
         seconds to appear.</string>
 
