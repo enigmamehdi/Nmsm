@@ -35,29 +35,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
             summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
         }
 
-        findPreference<ListPreference>("icon_style")?.apply {
-            summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
-        }
-
         findPreference<ListPreference>("arrow_style")?.apply {
-            summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
-        }
-
-        findPreference<SeekBarPreference>("icon_font_size")?.apply {
-            min = 8
-            max = 20
-            setDefaultValue(16)
-        }
-
-        findPreference<ListPreference>("icon_text_color")?.apply {
-            summaryProvider =
-                    Preference.SummaryProvider<ListPreference> { pref ->
-                        val selectedEntry = pref.entry ?: "White"
-                        "$selectedEntry (Supported devices only)"
-                    }
-        }
-
-        findPreference<ListPreference>("icon_font_style")?.apply {
             summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
         }
 
