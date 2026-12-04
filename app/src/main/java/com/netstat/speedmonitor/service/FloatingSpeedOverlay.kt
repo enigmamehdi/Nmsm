@@ -14,6 +14,7 @@ import android.widget.TextView
 import androidx.preference.PreferenceManager
 import com.netstat.speedmonitor.utils.SpeedFormatter
 import kotlin.math.max
+import kotlin.math.min
 
 /** Draggable, density-independent network speed overlay. */
 class FloatingSpeedOverlay(private val context: Context) {
@@ -51,12 +52,15 @@ class FloatingSpeedOverlay(private val context: Context) {
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = prefs.getInt("floating_x", dp(16)).coerceAtLeast(0)
-            y = prefs.getInt("floating_y", dp(120)).coerceAtLeast(0)
+            x = readPosition(prefs, "floating_x_manual", "floating_x", dp(16)).coerceAtLeast(0)
+            y = readPosition(prefs, "floating_y_manual", "floating_y", dp(120)).coerceAtLeast(-statusBarHeight())
         }
         try {
             windowManager.addView(view, lp)
@@ -87,7 +91,11 @@ class FloatingSpeedOverlay(private val context: Context) {
         view.setTextColor(resolveColor(prefs.getString("floating_text_color", "white") ?: "white"))
         view.background = createBackground(prefs)
         view.visibility = if (showDown || showUp) View.VISIBLE else View.GONE
-        try { params?.let { windowManager.updateViewLayout(view, it) } } catch (_: Exception) {}
+        params?.let { lp ->
+            lp.x = readPosition(prefs, "floating_x_manual", "floating_x", lp.x).coerceAtLeast(0)
+            lp.y = readPosition(prefs, "floating_y_manual", "floating_y", lp.y).coerceAtLeast(-statusBarHeight())
+            try { windowManager.updateViewLayout(view, lp) } catch (_: Exception) {}
+        }
     }
 
     fun remove() {
@@ -114,13 +122,19 @@ class FloatingSpeedOverlay(private val context: Context) {
                 }
                 MotionEvent.ACTION_MOVE -> {
                     lp.x = max(0, downX + (event.rawX - touchX).toInt())
-                    lp.y = max(0, downY + (event.rawY - touchY).toInt())
+                    lp.y = max(-statusBarHeight(), downY + (event.rawY - touchY).toInt())
+                    PreferenceManager.getDefaultSharedPreferences(context).edit()
+                        .putInt("floating_x", lp.x).putInt("floating_y", lp.y)
+                        .putString("floating_x_manual", lp.x.toString())
+                        .putString("floating_y_manual", lp.y.toString()).apply()
                     try { windowManager.updateViewLayout(v, lp) } catch (_: Exception) {}
                     return true
                 }
                 MotionEvent.ACTION_UP -> {
                     PreferenceManager.getDefaultSharedPreferences(context).edit()
-                        .putInt("floating_x", lp.x).putInt("floating_y", lp.y).apply()
+                        .putInt("floating_x", lp.x).putInt("floating_y", lp.y)
+                        .putString("floating_x_manual", lp.x.toString())
+                        .putString("floating_y_manual", lp.y.toString()).apply()
                     return true
                 }
             }
@@ -142,6 +156,16 @@ class FloatingSpeedOverlay(private val context: Context) {
                 setStroke(0, Color.TRANSPARENT)
             }
         }
+    }
+
+    private fun readPosition(prefs: android.content.SharedPreferences, manualKey: String, legacyKey: String, fallback: Int): Int {
+        val manual = prefs.getString(manualKey, null)?.toIntOrNull()
+        return manual ?: prefs.getInt(legacyKey, fallback)
+    }
+
+    private fun statusBarHeight(): Int {
+        val id = context.resources.getIdentifier("status_bar_height", "dimen", "android")
+        return if (id != 0) context.resources.getDimensionPixelSize(id) else dp(24)
     }
 
     private fun dp(value: Int): Int = (value * context.resources.displayMetrics.density).toInt()
