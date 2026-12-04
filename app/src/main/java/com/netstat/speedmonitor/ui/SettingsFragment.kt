@@ -1,10 +1,12 @@
 package com.netstat.speedmonitor.ui
 
+import android.graphics.Color
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.preference.EditTextPreference
 import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
@@ -36,6 +38,18 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
         findPreference<ListPreference>("arrow_style")?.apply {
             summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
+        }
+
+        listOf("floating_download_custom_color", "floating_upload_custom_color").forEach { key ->
+            findPreference<EditTextPreference>(key)?.setOnPreferenceChangeListener { _, newValue ->
+                val color = newValue as? String ?: return@setOnPreferenceChangeListener false
+                try {
+                    Color.parseColor(if (color.startsWith("#")) color else "#$color")
+                    true
+                } catch (_: IllegalArgumentException) {
+                    false
+                }
+            }
         }
 
         findPreference<Preference>("floating_overlay_enabled")?.setOnPreferenceChangeListener { _, newValue ->
