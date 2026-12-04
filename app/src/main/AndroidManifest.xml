@@ -39,7 +39,7 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Network speed monitoring for status bar display" />
+                android:value="Network speed monitoring with a floating overlay" />
         </service>
 
         <receiver
