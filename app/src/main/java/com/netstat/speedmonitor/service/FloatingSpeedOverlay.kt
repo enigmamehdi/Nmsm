@@ -112,22 +112,33 @@ class FloatingSpeedOverlay(private val context: Context) {
             background = this@FloatingSpeedOverlay.background(prefs)
             visibility = if (showUp) View.VISIBLE else View.GONE
         }
-        // Apply spacing and the selected initial layout until the user moves either label.
+        // Each label has independent X/Y coordinates. Horizontal layout only supplies
+        // the initial upload position; the user can then position both labels freely.
         val baseX = prefs.getString("floating_x_manual", null)?.toIntOrNull() ?: prefs.getInt("floating_x", dp(16))
         val baseY = prefs.getString("floating_y_manual", null)?.toIntOrNull() ?: prefs.getInt("floating_y", dp(120))
         val horizontal = prefs.getString("floating_layout", "vertical") == "horizontal"
-        val spacing = prefs.getInt("floating_horizontal_spacing", 40).coerceIn(40, 200)
         downView?.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
-        val width = downView?.measuredWidth ?: dp(100)
-        val height = downView?.measuredHeight ?: dp(40)
+        upView?.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+        val downHeight = downView?.measuredHeight ?: dp(40)
+        val downWidth = downView?.measuredWidth ?: dp(100)
+        val downX = prefs.getString("floating_download_x_manual", null)?.toIntOrNull()
+            ?: prefs.getInt("floating_download_x", baseX)
+        val downY = prefs.getString("floating_download_y_manual", null)?.toIntOrNull()
+            ?: prefs.getInt("floating_download_y", baseY)
+        val upDefaultX = if (horizontal) downX + downWidth + dp(4) else downX
+        val upDefaultY = if (horizontal) downY else downY + downHeight + dp(4)
+        val upX = prefs.getString("floating_upload_x_manual", null)?.toIntOrNull()
+            ?: prefs.getInt("floating_upload_x", upDefaultX)
+        val upY = prefs.getString("floating_upload_y_manual", null)?.toIntOrNull()
+            ?: prefs.getInt("floating_upload_y", upDefaultY)
         downLp?.let { lp ->
-            if (!prefs.contains("floating_download_x")) lp.x = baseX.coerceAtLeast(0)
-            if (!prefs.contains("floating_download_y")) lp.y = baseY.coerceAtLeast(-statusBarHeight())
+            lp.x = downX.coerceAtLeast(0)
+            lp.y = downY.coerceAtLeast(-statusBarHeight())
             try { wm.updateViewLayout(downView, lp) } catch (_: Exception) {}
         }
         upLp?.let { lp ->
-            if (!prefs.contains("floating_upload_x")) lp.x = if (horizontal) baseX + width + dp(spacing) else baseX
-            if (!prefs.contains("floating_upload_y")) lp.y = if (horizontal) baseY else baseY + height + dp(4)
+            lp.x = upX.coerceAtLeast(0)
+            lp.y = upY.coerceAtLeast(-statusBarHeight())
             try { wm.updateViewLayout(upView, lp) } catch (_: Exception) {}
         }
     }
@@ -151,7 +162,10 @@ class FloatingSpeedOverlay(private val context: Context) {
                     lp.x = max(0, startX + (event.rawX - rawX).toInt())
                     lp.y = max(-statusBarHeight(), startY + (event.rawY - rawY).toInt())
                     PreferenceManager.getDefaultSharedPreferences(context).edit()
-                        .putInt(xKey, lp.x).putInt(yKey, lp.y).apply()
+                        .putInt(xKey, lp.x).putInt(yKey, lp.y)
+                        .putString(if (isDown) "floating_download_x_manual" else "floating_upload_x_manual", lp.x.toString())
+                        .putString(if (isDown) "floating_download_y_manual" else "floating_upload_y_manual", lp.y.toString())
+                        .apply()
                     try { wm.updateViewLayout(v, lp) } catch (_: Exception) {}
                     return true
                 }
