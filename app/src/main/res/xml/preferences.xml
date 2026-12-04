@@ -183,15 +183,6 @@
             android:summary="@string/pref_floating_swap_order_summary"
             android:defaultValue="false" />
 
-        <SeekBarPreference
-            android:key="floating_horizontal_spacing"
-            android:title="@string/pref_floating_horizontal_spacing_title"
-            android:summary="@string/pref_floating_horizontal_spacing_summary"
-            android:defaultValue="40"
-            android:max="200"
-            app:min="40"
-            app:showSeekBarValue="true" />
-
         <SwitchPreferenceCompat
             android:key="floating_hide_below_1kb"
             android:title="@string/pref_floating_hide_below_1kb"
@@ -199,19 +190,31 @@
             android:defaultValue="false" />
 
         <EditTextPreference
-            android:key="floating_x_manual"
-            android:title="@string/pref_floating_x_title"
-            android:dialogTitle="@string/pref_floating_x_title"
-            android:summary="@string/pref_floating_x_summary"
+            android:key="floating_download_x_manual"
+            android:title="@string/pref_floating_download_x_title"
+            android:summary="@string/pref_floating_download_x_summary"
             android:defaultValue="16"
             android:inputType="numberSigned" />
 
         <EditTextPreference
-            android:key="floating_y_manual"
-            android:title="@string/pref_floating_y_title"
-            android:dialogTitle="@string/pref_floating_y_title"
-            android:summary="@string/pref_floating_y_summary"
+            android:key="floating_download_y_manual"
+            android:title="@string/pref_floating_download_y_title"
+            android:summary="@string/pref_floating_download_y_summary"
             android:defaultValue="120"
+            android:inputType="numberSigned" />
+
+        <EditTextPreference
+            android:key="floating_upload_x_manual"
+            android:title="@string/pref_floating_upload_x_title"
+            android:summary="@string/pref_floating_upload_x_summary"
+            android:defaultValue="16"
+            android:inputType="numberSigned" />
+
+        <EditTextPreference
+            android:key="floating_upload_y_manual"
+            android:title="@string/pref_floating_upload_y_title"
+            android:summary="@string/pref_floating_upload_y_summary"
+            android:defaultValue="164"
             android:inputType="numberSigned" />
 
         <SwitchPreferenceCompat
