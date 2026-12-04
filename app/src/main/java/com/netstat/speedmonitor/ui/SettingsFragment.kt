@@ -5,7 +5,6 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
-import android.graphics.SweepGradient
 import android.graphics.LinearGradient
 import android.graphics.Shader
 import android.graphics.drawable.GradientDrawable
@@ -29,7 +28,6 @@ import androidx.preference.PreferenceFragmentCompat
 import com.netstat.speedmonitor.BuildConfig
 import com.netstat.speedmonitor.R
 import kotlin.math.max
-import kotlin.math.min
 
 class SettingsFragment : PreferenceFragmentCompat() {
 
@@ -348,17 +346,19 @@ private class HsvColorPickerView(
         square.set(left, top, squareRight, bottom)
         hueBar.set(squareRight + gap, top, right, bottom)
 
+        paint.shader = null
+        paint.color = Color.HSVToColor(floatArrayOf(hue, 1f, 1f))
+        canvas.drawRoundRect(square, 5f * density, 5f * density, paint)
+
         paint.shader = LinearGradient(
             square.left, 0f, square.right, 0f,
-            intArrayOf(Color.RED, Color.YELLOW, Color.GREEN, Color.CYAN, Color.BLUE, Color.MAGENTA, Color.RED),
-            null, Shader.TileMode.CLAMP
+            Color.WHITE, Color.TRANSPARENT, Shader.TileMode.CLAMP
         )
         canvas.drawRoundRect(square, 5f * density, 5f * density, paint)
 
         paint.shader = LinearGradient(
             0f, square.top, 0f, square.bottom,
-            intArrayOf(Color.WHITE, Color.TRANSPARENT, Color.BLACK),
-            floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP
+            Color.TRANSPARENT, Color.BLACK, Shader.TileMode.CLAMP
         )
         canvas.drawRoundRect(square, 5f * density, 5f * density, paint)
         paint.shader = null
