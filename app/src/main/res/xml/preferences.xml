@@ -132,6 +132,12 @@
             android:defaultValue="false" />
 
         <SwitchPreferenceCompat
+            android:key="floating_hide_below_1kb"
+            android:title="@string/pref_floating_hide_below_1kb"
+            android:summary="@string/pref_floating_hide_below_1kb_summary"
+            android:defaultValue="false" />
+
+        <SwitchPreferenceCompat
             android:key="floating_show_unit"
             android:title="@string/pref_floating_show_unit"
             android:summary="@string/pref_floating_show_unit_summary"
