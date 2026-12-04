@@ -40,7 +40,10 @@ class SettingsFragment : PreferenceFragmentCompat() {
             summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
         }
 
-        listOf("floating_download_custom_color", "floating_upload_custom_color").forEach { key ->
+        listOf(
+            "floating_download_custom_color", "floating_upload_custom_color",
+            "floating_download_arrow_custom_color", "floating_upload_arrow_custom_color"
+        ).forEach { key ->
             findPreference<EditTextPreference>(key)?.setOnPreferenceChangeListener { _, newValue ->
                 val color = newValue as? String ?: return@setOnPreferenceChangeListener false
                 try {
