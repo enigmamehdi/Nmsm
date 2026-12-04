@@ -34,23 +34,26 @@
     <string name="pref_theme_title">Theme</string>
     <string name="pref_theme_summary">Choose light, dark, or system default</string>
     <string name="pref_category_display">Display</string>
-    <string name="pref_category_units">Units</string>
-    <string name="pref_category_icon">Status Bar Icon</string>
+    <string name="pref_category_units">Speed Unit</string>
+    <string name="pref_category_arrows">Arrow Style</string>
+    <string name="pref_category_speed_colors">Download / Upload Colors</string>
 
     <string name="pref_speed_unit_title">Speed Unit</string>
     <string name="pref_speed_unit_summary">Choose how speed is displayed</string>
 
     <string name="pref_show_download_title">Show Download Speed</string>
-    <string name="pref_show_download_summary">Display download speed in notification</string>
+    <string name="pref_show_download_summary">Display download speed in the floating window</string>
 
     <string name="pref_show_upload_title">Show Upload Speed</string>
-    <string name="pref_show_upload_summary">Display upload speed in notification</string>
+    <string name="pref_show_upload_summary">Display upload speed in the floating window</string>
 
     <string name="pref_icon_style_title">Icon Style</string>
     <string name="pref_icon_style_summary">Choose what to show in status bar icon</string>
 
     <string name="pref_arrow_style_title">Arrow Style</string>
-    <string name="pref_arrow_style_summary">Style of direction indicators</string>
+    <string name="pref_arrow_style_summary">Choose arrows, triangles, letters, or no direction marker in the floating window.</string>
+    <string name="pref_download_color_title">Download text color</string>
+    <string name="pref_upload_color_title">Upload text color</string>
 
     <string name="pref_show_unit_icon_title">Show Unit in Icon</string>
     <string name="pref_show_unit_icon_summary">Display unit (B, K, M) in status bar icon</string>
