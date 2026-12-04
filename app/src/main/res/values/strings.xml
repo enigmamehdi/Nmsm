@@ -41,7 +41,16 @@
     <string name="pref_show_upload_title">Show Upload Speed</string>
     <string name="pref_show_upload_summary">Display upload speed in the floating window</string>
     <string name="pref_arrow_style_title">Arrow Style</string>
-    <string name="pref_arrow_style_summary">Choose arrows, triangles, letters, or no direction marker in the floating window.</string>
+    <string name="pref_arrow_style_summary">Choose arrows, triangles, letters, none, or your own custom symbols.</string>
+    <string name="pref_custom_download_arrow_title">Custom Download arrow</string>
+    <string name="pref_custom_upload_arrow_title">Custom Upload arrow</string>
+    <string name="pref_custom_arrow_message">Enter a symbol or short text to use as the direction marker.</string>
+    <string name="pref_download_arrow_color_title">Download arrow color</string>
+    <string name="pref_upload_arrow_color_title">Upload arrow color</string>
+    <string name="pref_download_arrow_custom_color_title">Custom Download arrow HEX color</string>
+    <string name="pref_upload_arrow_custom_color_title">Custom Upload arrow HEX color</string>
+    <string name="pref_update_interval_title">Live speed refresh interval (ms)</string>
+    <string name="pref_update_interval_summary">Lower values refresh more often; higher values can reduce resource use. Range: 100–5000 ms.</string>
     <string name="pref_download_color_title">Download text color</string>
     <string name="pref_upload_color_title">Upload text color</string>
     <string name="pref_download_custom_color_title">Custom Download color (HEX)</string>
