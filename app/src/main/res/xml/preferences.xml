@@ -136,8 +136,45 @@
             android:title="@string/pref_floating_size_title"
             android:defaultValue="22"
             android:max="48"
-            app:min="12"
+            app:min="1"
             app:showSeekBarValue="true" />
+
+        <ListPreference
+            android:key="floating_text_color"
+            android:title="@string/pref_floating_text_color"
+            android:defaultValue="white"
+            android:entries="@array/icon_color_entries"
+            android:entryValues="@array/icon_color_values"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            android:key="floating_background_color"
+            android:title="@string/pref_floating_background_color"
+            android:defaultValue="dark"
+            android:entries="@array/floating_background_color_entries"
+            android:entryValues="@array/floating_background_color_values"
+            app:useSimpleSummaryProvider="true" />
+
+        <SeekBarPreference
+            android:key="floating_background_opacity"
+            android:title="@string/pref_floating_background_opacity"
+            android:defaultValue="80"
+            android:max="100"
+            app:min="0"
+            app:showSeekBarValue="true" />
+
+        <SwitchPreferenceCompat
+            android:key="floating_border_enabled"
+            android:title="@string/pref_floating_border_enabled"
+            android:defaultValue="false" />
+
+        <ListPreference
+            android:key="floating_border_color"
+            android:title="@string/pref_floating_border_color"
+            android:defaultValue="white"
+            android:entries="@array/icon_color_entries"
+            android:entryValues="@array/icon_color_values"
+            app:useSimpleSummaryProvider="true" />
 
         <Preference
             android:key="floating_overlay_permission"
