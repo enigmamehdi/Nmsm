@@ -43,7 +43,6 @@ class FloatingSpeedOverlay(private val context: Context) {
         val view = TextView(context).apply {
             setPadding(dp(12), dp(8), dp(12), dp(8))
             textSize = prefs.getInt("floating_font_size", 22).toFloat()
-            setTextColor(resolveColor(prefs.getString("floating_text_color", "white") ?: "white"))
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             background = createBackground(prefs)
             elevation = dp(8).toFloat()
