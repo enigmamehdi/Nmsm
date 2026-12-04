@@ -67,6 +67,12 @@
 
     <string name="pref_font_style_title">Font Style</string>
     <string name="pref_font_style_summary">Bold, italic, or normal text</string>
+    <string name="pref_category_floating">Floating Speed Window</string>
+    <string name="pref_floating_enabled_title">Enable floating window</string>
+    <string name="pref_floating_enabled_summary">Show live download and upload speeds above other apps. Drag it to move.</string>
+    <string name="pref_floating_size_title">Floating text size</string>
+    <string name="pref_floating_permission_title">Allow display over other apps</string>
+    <string name="pref_floating_permission_summary">Android requires this permission for the floating window.</string>
     <!-- About -->
     <string name="pref_category_about">About</string>
     <string name="pref_version_title">Version</string>
