@@ -57,6 +57,7 @@
     <string name="pref_upload_custom_color_title">Custom Upload color</string>
     <string name="pref_custom_color_message">Choose a color using the live preview, or enter its HEX value (for example #FF5722 or #AARRGGBB).</string>
     <string name="pref_invalid_color">Invalid HEX color</string>
+    <string name="pref_invalid_rgb">RGB values must be between 0 and 255</string>
     <string name="pref_category_floating">Floating Speed Window</string>
     <string name="pref_floating_layout_title">Floating layout</string>
     <string name="pref_floating_layout_summary">Show download and upload on separate rows or side by side</string>
