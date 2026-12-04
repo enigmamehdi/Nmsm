@@ -98,13 +98,22 @@ class FloatingSpeedOverlay(private val context: Context) {
         }
         val styledText = SpannableStringBuilder()
         val layout = prefs.getString("floating_layout", "vertical") ?: "vertical"
-        val horizontalSpacing = prefs.getInt("floating_horizontal_spacing", 4).coerceIn(0, 40)
+        val horizontalSpacing = prefs.getInt("floating_horizontal_spacing", 4).coerceIn(0, 200)
         val separator = if (layout == "horizontal") "\u00A0".repeat(horizontalSpacing) else "\n"
-        if (showDown) appendColoredValue(styledText, downMarker, down,
-            resolveColor(prefs.getString("floating_download_color", "cyan") ?: "cyan"), "")
-        if (showUp) appendColoredValue(styledText, upMarker, up,
-            resolveColor(prefs.getString("floating_upload_color", "green") ?: "green"),
-            if (showDown) separator else "")
+        val swapOrder = prefs.getBoolean("floating_swap_upload_download", false)
+        val first = if (swapOrder) Triple(showUp, upMarker, up to resolveColor(prefs.getString("floating_upload_color", "green") ?: "green"))
+                    else Triple(showDown, downMarker, down to resolveColor(prefs.getString("floating_download_color", "cyan") ?: "cyan"))
+        val second = if (swapOrder) Triple(showDown, downMarker, down to resolveColor(prefs.getString("floating_download_color", "cyan") ?: "cyan"))
+                     else Triple(showUp, upMarker, up to resolveColor(prefs.getString("floating_upload_color", "green") ?: "green"))
+        var hasFirst = false
+        if (first.first) {
+            appendColoredValue(styledText, first.second, first.third.first, first.third.second, "")
+            hasFirst = true
+        }
+        if (second.first) {
+            appendColoredValue(styledText, second.second, second.third.first, second.third.second,
+                if (hasFirst) separator else "")
+        }
         view.text = styledText
         view.textSize = prefs.getInt("floating_font_size", 22).coerceIn(1, 48).toFloat()
         view.setTextColor(Color.WHITE)
