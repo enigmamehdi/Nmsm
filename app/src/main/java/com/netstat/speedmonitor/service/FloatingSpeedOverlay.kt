@@ -74,8 +74,9 @@ class FloatingSpeedOverlay(private val context: Context) {
         val unit = prefs.getString("speed_unit", "auto") ?: "auto"
         val showDown = prefs.getBoolean("show_download", true)
         val showUp = prefs.getBoolean("show_upload", true)
-        val down = SpeedFormatter.format(download, unit)
-        val up = SpeedFormatter.format(upload, unit)
+        val showUnit = prefs.getBoolean("floating_show_unit", true)
+        val down = SpeedFormatter.format(download, unit).let { if (showUnit) it else it.replace(Regex("\\s*[KMGT]?B/s$|\\s*[KMGT]?bps$", RegexOption.IGNORE_CASE), "") }
+        val up = SpeedFormatter.format(upload, unit).let { if (showUnit) it else it.replace(Regex("\\s*[KMGT]?B/s$|\\s*[KMGT]?bps$", RegexOption.IGNORE_CASE), "") }
         view.text = buildString {
             if (showDown) append("↓  $down")
             if (showDown && showUp) append("\n")
