@@ -95,7 +95,7 @@
     <string name="pref_source_code_title">Source Code</string>
     <string name="pref_source_code_summary">View on GitHub</string>
     <string name="pref_developer_title">Developer</string>
-    <string name="pref_developer_summary">MatanelP</string>
+    <string name="pref_developer_summary">mehdi sadeghifard</string>
     <string name="pref_license_title">License</string>
     <string name="pref_license_summary">MIT License</string>
     <string name="pref_floating_x_title">Horizontal position (X)</string>
