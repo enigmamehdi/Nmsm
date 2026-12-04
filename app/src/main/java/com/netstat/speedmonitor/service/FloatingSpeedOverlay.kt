@@ -72,8 +72,9 @@ class FloatingSpeedOverlay(private val context: Context) {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         val view = label ?: return
         val unit = prefs.getString("speed_unit", "auto") ?: "auto"
-        val showDown = prefs.getBoolean("show_download", true)
-        val showUp = prefs.getBoolean("show_upload", true)
+        val hideBelowOneKb = prefs.getBoolean("floating_hide_below_1kb", false)
+        val showDown = prefs.getBoolean("show_download", true) && (!hideBelowOneKb || download >= 1000.0)
+        val showUp = prefs.getBoolean("show_upload", true) && (!hideBelowOneKb || upload >= 1000.0)
         val showUnit = prefs.getBoolean("floating_show_unit", true)
         val down = SpeedFormatter.format(download, unit).let { if (showUnit) it else it.replace(Regex("\\s*[KMGT]?B/s$|\\s*[KMGT]?bps$", RegexOption.IGNORE_CASE), "") }
         val up = SpeedFormatter.format(upload, unit).let { if (showUnit) it else it.replace(Regex("\\s*[KMGT]?B/s$|\\s*[KMGT]?bps$", RegexOption.IGNORE_CASE), "") }
