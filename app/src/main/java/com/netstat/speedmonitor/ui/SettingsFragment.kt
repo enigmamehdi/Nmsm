@@ -18,6 +18,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDelegate
@@ -241,17 +242,24 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
         val content = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(8), dp(20), 0)
+            setPadding(dp(20), dp(8), dp(20), dp(8))
             addView(picker, LinearLayout.LayoutParams(-1, dp(250)))
             addView(preview, LinearLayout.LayoutParams(-1, -2))
             addView(moreToggle, LinearLayout.LayoutParams(-1, -2))
             addView(moreContent, LinearLayout.LayoutParams(-1, -2))
         }
+        val scrollContent = ScrollView(context).apply {
+            isFillViewport = true
+            addView(content, ScrollView.LayoutParams(-1, -2))
+        }
+
+        var lastEditedSource = "picker"
 
         hexInput.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 if (syncing) return
+                lastEditedSource = "hex"
                 val color = parsedHex() ?: return
                 picker.setColor(color)
                 syncFields(color, updateHex = false, updateRgb = true)
@@ -263,6 +271,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                     if (syncing) return
+                    lastEditedSource = "rgb"
                     val color = validRgb() ?: return
                     picker.setColor(color)
                     syncFields(color, updateHex = true, updateRgb = false)
@@ -271,19 +280,41 @@ class SettingsFragment : PreferenceFragmentCompat() {
             })
         }
 
-        AlertDialog.Builder(context)
+        val dialog = AlertDialog.Builder(context)
             .setTitle(preference.title)
-            .setView(content)
+            .setView(scrollContent)
             .setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton(android.R.string.ok) { _, _ ->
-                val color = if (moreContent.visibility == View.VISIBLE) {
-                    validRgb() ?: parsedHex() ?: currentColor
-                } else currentColor
-                val normalized = String.format("#%06X", 0xFFFFFF and color)
+            .setPositiveButton(android.R.string.ok, null)
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val selectedColor = when (lastEditedSource) {
+                    "hex" -> parsedHex()
+                    "rgb" -> validRgb()
+                    else -> currentColor
+                }
+                if (selectedColor == null) {
+                    if (lastEditedSource == "hex") {
+                        hexInput.error = getString(R.string.pref_invalid_color)
+                    } else {
+                        listOf(redInput, greenInput, blueInput).forEach { input ->
+                            val channel = input.text.toString().toIntOrNull()
+                            if (channel == null || channel !in 0..255) {
+                                input.error = getString(R.string.pref_invalid_rgb)
+                            }
+                        }
+                    }
+                    return@setOnClickListener
+                }
+
+                val normalized = String.format("#%06X", 0xFFFFFF and selectedColor)
                 preference.text = normalized
                 updateColorPreference(preference, normalized)
+                dialog.dismiss()
             }
-            .show()
+        }
+        dialog.show()
     }
 
     private fun updateColorPreference(preference: EditTextPreference, value: String) {
