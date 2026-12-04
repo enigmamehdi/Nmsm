@@ -6,7 +6,9 @@ import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.text.Editable
+import android.text.InputFilter
 import android.text.TextWatcher
+import android.view.Gravity
 import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -53,7 +55,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
         customColorKeys.forEach { key ->
             findPreference<EditTextPreference>(key)?.let { preference ->
-                val initial = preference.text ?: preference.getPersistedString(defaultColor(key))
+                val initial = preference.text ?: defaultColor(key)
                 updateColorPreference(preference, initial)
                 preference.setOnPreferenceClickListener {
                     showColorPicker(preference, key)
@@ -91,7 +93,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
     private fun showColorPicker(preference: EditTextPreference, key: String) {
         val context = requireContext()
         val initial = preference.text ?: defaultColor(key)
-        val input = EditText(context).apply {
+        val hexInput = EditText(context).apply {
             setSingleLine(true)
             hint = "#RRGGBB"
             setText(initial)
@@ -99,6 +101,49 @@ class SettingsFragment : PreferenceFragmentCompat() {
             inputType = android.text.InputType.TYPE_CLASS_TEXT or
                 android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
         }
+
+        fun channelInput(value: Int): EditText = EditText(context).apply {
+            setSingleLine(true)
+            hint = "0-255"
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            filters = arrayOf(InputFilter.LengthFilter(3))
+            setText(value.toString())
+            gravity = Gravity.CENTER
+        }
+
+        val parsedInitial = try {
+            Color.parseColor(if (initial.startsWith("#")) initial else "#$initial")
+        } catch (_: IllegalArgumentException) {
+            Color.CYAN
+        }
+        val redInput = channelInput(Color.red(parsedInitial))
+        val greenInput = channelInput(Color.green(parsedInitial))
+        val blueInput = channelInput(Color.blue(parsedInitial))
+
+        fun channelBox(label: String, input: EditText): LinearLayout =
+            LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                addView(TextView(context).apply {
+                    text = label
+                    textSize = 12f
+                    gravity = Gravity.CENTER
+                })
+                addView(input, LinearLayout.LayoutParams(-1, dp(48)))
+            }
+
+        val rgbRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            addView(channelBox("R", redInput), LinearLayout.LayoutParams(0, -2, 1f).apply {
+                marginEnd = dp(6)
+            })
+            addView(channelBox("G", greenInput), LinearLayout.LayoutParams(0, -2, 1f).apply {
+                marginEnd = dp(6)
+            })
+            addView(channelBox("B", blueInput), LinearLayout.LayoutParams(0, -2, 1f))
+        }
+
         val swatch = View(context)
         val previewLabel = TextView(context).apply {
             textSize = 14f
@@ -106,7 +151,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
         }
         val preview = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = android.view.Gravity.CENTER_VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
             setPadding(0, dp(12), 0, dp(4))
             addView(swatch, LinearLayout.LayoutParams(dp(52), dp(40)))
             addView(previewLabel, LinearLayout.LayoutParams(0, -2, 1f).apply {
@@ -116,55 +161,109 @@ class SettingsFragment : PreferenceFragmentCompat() {
         val content = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(24), dp(8), dp(24), 0)
-            addView(input, LinearLayout.LayoutParams(-1, -2))
+            addView(TextView(context).apply { text = "HEX" })
+            addView(hexInput, LinearLayout.LayoutParams(-1, -2))
+            addView(TextView(context).apply {
+                text = "RGB (0-255)"
+                setPadding(0, dp(12), 0, dp(4))
+            })
+            addView(rgbRow, LinearLayout.LayoutParams(-1, -2))
             addView(preview, LinearLayout.LayoutParams(-1, -2))
         }
 
-        fun refreshPreview() {
-            val raw = input.text.toString().trim().let {
+        var syncing = false
+
+        fun parsedHex(): Int? {
+            val raw = hexInput.text.toString().trim().let {
                 if (it.startsWith("#")) it else "#$it"
             }
-            val color = try { Color.parseColor(raw) } catch (_: IllegalArgumentException) { null }
-            if (color != null) {
-                swatch.background = GradientDrawable().apply {
-                    shape = GradientDrawable.RECTANGLE
-                    cornerRadius = dp(6).toFloat()
-                    setColor(color)
-                    setStroke(dp(1), Color.GRAY)
-                }
-                previewLabel.text = raw.uppercase()
-                previewLabel.setTextColor(color)
-            } else {
+            return try { Color.parseColor(raw) } catch (_: IllegalArgumentException) { null }
+        }
+
+        fun setPreview(color: Int, label: String) {
+            swatch.background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(6).toFloat()
+                setColor(color)
+                setStroke(dp(1), Color.GRAY)
+            }
+            previewLabel.text = label
+            previewLabel.setTextColor(color)
+        }
+
+        fun refreshFromHex() {
+            val color = parsedHex()
+            if (color == null) {
+                previewLabel.text = getString(R.string.pref_invalid_color)
+                previewLabel.setTextColor(Color.RED)
                 swatch.background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = dp(6).toFloat()
                     setColor(Color.TRANSPARENT)
                     setStroke(dp(1), Color.RED)
                 }
-                previewLabel.text = getString(R.string.pref_invalid_color)
-                previewLabel.setTextColor(Color.RED)
+                return
             }
+            syncing = true
+            redInput.setText(Color.red(color).toString())
+            greenInput.setText(Color.green(color).toString())
+            blueInput.setText(Color.blue(color).toString())
+            syncing = false
+            setPreview(color, hexInput.text.toString().uppercase())
         }
-        input.addTextChangedListener(object : TextWatcher {
+
+        fun refreshFromRgb() {
+            val channels = listOf(redInput, greenInput, blueInput).map {
+                it.text.toString().toIntOrNull()
+            }
+            if (channels.any { it == null || it !in 0..255 }) {
+                previewLabel.text = getString(R.string.pref_invalid_rgb)
+                previewLabel.setTextColor(Color.RED)
+                return
+            }
+            val color = Color.rgb(channels[0]!!, channels[1]!!, channels[2]!!)
+            val hex = String.format("#%02X%02X%02X", channels[0], channels[1], channels[2])
+            syncing = true
+            hexInput.setText(hex)
+            hexInput.setSelection(hexInput.text.length)
+            syncing = false
+            setPreview(color, hex)
+        }
+
+        hexInput.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = refreshPreview()
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                if (!syncing) refreshFromHex()
+            }
             override fun afterTextChanged(s: Editable?) = Unit
         })
-        refreshPreview()
+        listOf(redInput, greenInput, blueInput).forEach { edit ->
+            edit.addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                    if (!syncing) refreshFromRgb()
+                }
+                override fun afterTextChanged(s: Editable?) = Unit
+            })
+        }
+        refreshFromHex()
 
         AlertDialog.Builder(context)
             .setTitle(preference.title)
             .setView(content)
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(android.R.string.ok) { _, _ ->
-                val raw = input.text.toString().trim()
-                val normalized = if (raw.startsWith("#")) raw.uppercase() else "#${raw.uppercase()}"
-                try {
-                    Color.parseColor(normalized)
+                val channels = listOf(redInput, greenInput, blueInput).map {
+                    it.text.toString().toIntOrNull()
+                }
+                val rgbValid = channels.all { it != null && it in 0..255 }
+                val hexColor = parsedHex()
+                if (rgbValid && hexColor != null) {
+                    val normalized = String.format(
+                        "#%02X%02X%02X", channels[0], channels[1], channels[2]
+                    )
                     preference.text = normalized
                     updateColorPreference(preference, normalized)
-                } catch (_: IllegalArgumentException) {
-                    // Invalid values are not saved.
                 }
             }
             .show()
