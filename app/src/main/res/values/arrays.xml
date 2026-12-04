@@ -62,6 +62,7 @@
         <item>Yellow</item>
         <item>Red</item>
         <item>Orange</item>
+        <item>Custom HEX</item>
     </string-array>
 
     <string-array name="display_color_values">
@@ -72,6 +73,7 @@
         <item>yellow</item>
         <item>red</item>
         <item>orange</item>
+        <item>custom</item>
     </string-array>
     <string-array name="floating_background_color_entries">
         <item>Dark</item>
