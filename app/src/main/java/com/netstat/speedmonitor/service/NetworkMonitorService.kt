@@ -55,6 +55,7 @@ class NetworkMonitorService : Service() {
     private var lastNonZeroUpload = 0.0
     private var downloadZeroCount = 0
     private var uploadZeroCount = 0
+    private lateinit var floatingOverlay: FloatingSpeedOverlay
 
     private val updateRunnable =
             object : Runnable {
@@ -69,6 +70,7 @@ class NetworkMonitorService : Service() {
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()
+        floatingOverlay = FloatingSpeedOverlay(this)
         lastRxBytes = TrafficStats.getTotalRxBytes()
         lastTxBytes = TrafficStats.getTotalTxBytes()
         lastTime = System.currentTimeMillis()
@@ -82,6 +84,7 @@ class NetworkMonitorService : Service() {
 
     override fun onDestroy() {
         handler.removeCallbacks(updateRunnable)
+        if (::floatingOverlay.isInitialized) floatingOverlay.remove()
         super.onDestroy()
     }
 
@@ -151,6 +154,7 @@ class NetworkMonitorService : Service() {
                         if (uploadZeroCount >= ZERO_THRESHOLD) 0.0 else lastNonZeroUpload
                     }
 
+            floatingOverlay.update(downloadSpeed, uploadSpeed)
             val notification = createNotification(downloadSpeed, uploadSpeed)
             val manager = getSystemService(NotificationManager::class.java)
             manager.notify(NOTIFICATION_ID, notification)
