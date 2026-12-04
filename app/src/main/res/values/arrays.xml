@@ -45,6 +45,7 @@
         <item>Triangles (▼ ▲)</item>
         <item>Letters (D U)</item>
         <item>None</item>
+        <item>Custom</item>
     </string-array>
 
     <string-array name="arrow_style_values">
@@ -52,6 +53,26 @@
         <item>triangles</item>
         <item>letters</item>
         <item>none</item>
+        <item>custom</item>
+    </string-array>
+
+    <string-array name="arrow_color_entries">
+        <item>Same as speed</item>
+        <item>Custom HEX</item>
+        <item>White</item>
+        <item>Green</item>
+        <item>Red</item>
+        <item>Cyan</item>
+        <item>Yellow</item>
+    </string-array>
+    <string-array name="arrow_color_values">
+        <item>match</item>
+        <item>custom</item>
+        <item>white</item>
+        <item>green</item>
+        <item>red</item>
+        <item>cyan</item>
+        <item>yellow</item>
     </string-array>
 
     <string-array name="display_color_entries">
