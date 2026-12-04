@@ -347,6 +347,7 @@ private class HsvColorPickerView(
     private var saturation = 1f
     private var value = 1f
     private var draggingHue = false
+    private var draggingPicker = false
     private val density = resources.displayMetrics.density
 
     init {
@@ -428,28 +429,43 @@ private class HsvColorPickerView(
         val x = event.x
         val y = event.y
         when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
-                if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-                    draggingHue = hueBar.contains(x, y)
-                }
-                if (draggingHue) {
-                    hue = (((y - hueBar.top) / max(1f, hueBar.height())) * 360f).coerceIn(0f, 360f)
-                } else {
-                    saturation = ((x - square.left) / max(1f, square.width())).coerceIn(0f, 1f)
-                    value = (1f - (y - square.top) / max(1f, square.height())).coerceIn(0f, 1f)
-                }
-                invalidate()
-                val color = Color.HSVToColor(floatArrayOf(hue, saturation, value))
-                onColorChanged(color)
+            MotionEvent.ACTION_DOWN -> {
+                draggingHue = hueBar.contains(x, y)
+                draggingPicker = square.contains(x, y)
+                if (!draggingHue && !draggingPicker) return false
+                updateSelection(x, y)
                 return true
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+            MotionEvent.ACTION_MOVE -> {
+                if (!draggingHue && !draggingPicker) return false
+                updateSelection(x, y)
+                return true
+            }
+            MotionEvent.ACTION_UP -> {
+                val wasDragging = draggingHue || draggingPicker
                 draggingHue = false
-                performClick()
+                draggingPicker = false
+                if (wasDragging) performClick()
+                return wasDragging
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                draggingHue = false
+                draggingPicker = false
                 return true
             }
         }
         return true
+    }
+
+    private fun updateSelection(x: Float, y: Float) {
+        if (draggingHue) {
+            hue = (((y - hueBar.top) / max(1f, hueBar.height())) * 360f).coerceIn(0f, 360f)
+        } else if (draggingPicker) {
+            saturation = ((x - square.left) / max(1f, square.width())).coerceIn(0f, 1f)
+            value = (1f - (y - square.top) / max(1f, square.height())).coerceIn(0f, 1f)
+        }
+        invalidate()
+        onColorChanged(Color.HSVToColor(floatArrayOf(hue, saturation, value)))
     }
 
     override fun performClick(): Boolean {
