@@ -1,7 +1,13 @@
 package com.netstat.speedmonitor.ui
 
 import android.content.Intent
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.SweepGradient
+import android.graphics.LinearGradient
+import android.graphics.Shader
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
@@ -9,6 +15,7 @@ import android.text.Editable
 import android.text.InputFilter
 import android.text.TextWatcher
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -21,6 +28,8 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import com.netstat.speedmonitor.BuildConfig
 import com.netstat.speedmonitor.R
+import kotlin.math.max
+import kotlin.math.min
 
 class SettingsFragment : PreferenceFragmentCompat() {
 
@@ -93,11 +102,16 @@ class SettingsFragment : PreferenceFragmentCompat() {
     private fun showColorPicker(preference: EditTextPreference, key: String) {
         val context = requireContext()
         val initial = preference.text ?: defaultColor(key)
+        val startColor = try {
+            Color.parseColor(if (initial.startsWith("#")) initial else "#$initial")
+        } catch (_: IllegalArgumentException) {
+            Color.CYAN
+        }
+
         val hexInput = EditText(context).apply {
             setSingleLine(true)
             hint = "#RRGGBB"
-            setText(initial)
-            setSelection(text.length)
+            setText(String.format("#%06X", 0xFFFFFF and startColor))
             inputType = android.text.InputType.TYPE_CLASS_TEXT or
                 android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
         }
@@ -111,14 +125,9 @@ class SettingsFragment : PreferenceFragmentCompat() {
             gravity = Gravity.CENTER
         }
 
-        val parsedInitial = try {
-            Color.parseColor(if (initial.startsWith("#")) initial else "#$initial")
-        } catch (_: IllegalArgumentException) {
-            Color.CYAN
-        }
-        val redInput = channelInput(Color.red(parsedInitial))
-        val greenInput = channelInput(Color.green(parsedInitial))
-        val blueInput = channelInput(Color.blue(parsedInitial))
+        val redInput = channelInput(Color.red(startColor))
+        val greenInput = channelInput(Color.green(startColor))
+        val blueInput = channelInput(Color.blue(startColor))
 
         fun channelBox(label: String, input: EditText): LinearLayout =
             LinearLayout(context).apply {
@@ -158,19 +167,8 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 marginStart = dp(12)
             })
         }
-        val content = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(24), dp(8), dp(24), 0)
-            addView(TextView(context).apply { text = "HEX" })
-            addView(hexInput, LinearLayout.LayoutParams(-1, -2))
-            addView(TextView(context).apply {
-                text = "RGB (0-255)"
-                setPadding(0, dp(12), 0, dp(4))
-            })
-            addView(rgbRow, LinearLayout.LayoutParams(-1, -2))
-            addView(preview, LinearLayout.LayoutParams(-1, -2))
-        }
 
+        var currentColor = startColor
         var syncing = false
 
         fun parsedHex(): Int? {
@@ -180,60 +178,85 @@ class SettingsFragment : PreferenceFragmentCompat() {
             return try { Color.parseColor(raw) } catch (_: IllegalArgumentException) { null }
         }
 
-        fun setPreview(color: Int, label: String) {
+        fun validRgb(): Int? {
+            val values = listOf(redInput, greenInput, blueInput).map {
+                it.text.toString().toIntOrNull()
+            }
+            if (values.any { it == null || it !in 0..255 }) return null
+            return Color.rgb(values[0]!!, values[1]!!, values[2]!!)
+        }
+
+        fun renderPreview(color: Int) {
+            currentColor = color
             swatch.background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = dp(6).toFloat()
                 setColor(color)
                 setStroke(dp(1), Color.GRAY)
             }
-            previewLabel.text = label
+            previewLabel.text = String.format("#%06X", 0xFFFFFF and color)
             previewLabel.setTextColor(color)
         }
 
-        fun refreshFromHex() {
-            val color = parsedHex()
-            if (color == null) {
-                previewLabel.text = getString(R.string.pref_invalid_color)
-                previewLabel.setTextColor(Color.RED)
-                swatch.background = GradientDrawable().apply {
-                    shape = GradientDrawable.RECTANGLE
-                    cornerRadius = dp(6).toFloat()
-                    setColor(Color.TRANSPARENT)
-                    setStroke(dp(1), Color.RED)
-                }
-                return
-            }
+        fun syncFields(color: Int, updateHex: Boolean, updateRgb: Boolean) {
             syncing = true
-            redInput.setText(Color.red(color).toString())
-            greenInput.setText(Color.green(color).toString())
-            blueInput.setText(Color.blue(color).toString())
+            val hex = String.format("#%06X", 0xFFFFFF and color)
+            if (updateHex) {
+                hexInput.setText(hex)
+                hexInput.setSelection(hexInput.text.length)
+            }
+            if (updateRgb) {
+                redInput.setText(Color.red(color).toString())
+                greenInput.setText(Color.green(color).toString())
+                blueInput.setText(Color.blue(color).toString())
+            }
             syncing = false
-            setPreview(color, hexInput.text.toString().uppercase())
+            renderPreview(color)
         }
 
-        fun refreshFromRgb() {
-            val channels = listOf(redInput, greenInput, blueInput).map {
-                it.text.toString().toIntOrNull()
+        val picker = HsvColorPickerView(context, startColor) { color ->
+            syncFields(color, updateHex = true, updateRgb = true)
+        }
+
+        val moreContent = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+            addView(TextView(context).apply { text = "HEX" })
+            addView(hexInput, LinearLayout.LayoutParams(-1, -2))
+            addView(TextView(context).apply {
+                text = "RGB (0-255)"
+                setPadding(0, dp(8), 0, dp(2))
+            })
+            addView(rgbRow, LinearLayout.LayoutParams(-1, -2))
+        }
+
+        val moreToggle = TextView(context).apply {
+            text = "More  ⌄"
+            gravity = Gravity.END or Gravity.CENTER_VERTICAL
+            setPadding(0, dp(12), 0, dp(8))
+            setOnClickListener {
+                val expanded = moreContent.visibility != View.VISIBLE
+                moreContent.visibility = if (expanded) View.VISIBLE else View.GONE
+                text = if (expanded) "Less  ⌃" else "More  ⌄"
             }
-            if (channels.any { it == null || it !in 0..255 }) {
-                previewLabel.text = getString(R.string.pref_invalid_rgb)
-                previewLabel.setTextColor(Color.RED)
-                return
-            }
-            val color = Color.rgb(channels[0]!!, channels[1]!!, channels[2]!!)
-            val hex = String.format("#%02X%02X%02X", channels[0], channels[1], channels[2])
-            syncing = true
-            hexInput.setText(hex)
-            hexInput.setSelection(hexInput.text.length)
-            syncing = false
-            setPreview(color, hex)
+        }
+
+        val content = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), 0)
+            addView(picker, LinearLayout.LayoutParams(-1, dp(250)))
+            addView(preview, LinearLayout.LayoutParams(-1, -2))
+            addView(moreToggle, LinearLayout.LayoutParams(-1, -2))
+            addView(moreContent, LinearLayout.LayoutParams(-1, -2))
         }
 
         hexInput.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                if (!syncing) refreshFromHex()
+                if (syncing) return
+                val color = parsedHex() ?: return
+                picker.setColor(color)
+                syncFields(color, updateHex = false, updateRgb = true)
             }
             override fun afterTextChanged(s: Editable?) = Unit
         })
@@ -241,30 +264,26 @@ class SettingsFragment : PreferenceFragmentCompat() {
             edit.addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                    if (!syncing) refreshFromRgb()
+                    if (syncing) return
+                    val color = validRgb() ?: return
+                    picker.setColor(color)
+                    syncFields(color, updateHex = true, updateRgb = false)
                 }
                 override fun afterTextChanged(s: Editable?) = Unit
             })
         }
-        refreshFromHex()
 
         AlertDialog.Builder(context)
             .setTitle(preference.title)
             .setView(content)
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(android.R.string.ok) { _, _ ->
-                val channels = listOf(redInput, greenInput, blueInput).map {
-                    it.text.toString().toIntOrNull()
-                }
-                val rgbValid = channels.all { it != null && it in 0..255 }
-                val hexColor = parsedHex()
-                if (rgbValid && hexColor != null) {
-                    val normalized = String.format(
-                        "#%02X%02X%02X", channels[0], channels[1], channels[2]
-                    )
-                    preference.text = normalized
-                    updateColorPreference(preference, normalized)
-                }
+                val color = if (moreContent.visibility == View.VISIBLE) {
+                    validRgb() ?: parsedHex() ?: currentColor
+                } else currentColor
+                val normalized = String.format("#%06X", 0xFFFFFF and color)
+                preference.text = normalized
+                updateColorPreference(preference, normalized)
             }
             .show()
     }
@@ -284,4 +303,126 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
     private fun dp(value: Int): Int =
         (value * resources.displayMetrics.density + 0.5f).toInt()
+}
+
+private class HsvColorPickerView(
+    context: android.content.Context,
+    initialColor: Int,
+    private val onColorChanged: (Int) -> Unit
+) : View(context) {
+
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val square = RectF()
+    private val hueBar = RectF()
+    private var hue = 0f
+    private var saturation = 1f
+    private var value = 1f
+    private var draggingHue = false
+    private val density = resources.displayMetrics.density
+
+    init {
+        setColor(initialColor)
+        isFocusable = true
+        contentDescription = "Color spectrum picker. Drag inside the square to select saturation and brightness, or drag the vertical rainbow bar to change hue."
+    }
+
+    fun setColor(color: Int) {
+        val hsv = FloatArray(3)
+        Color.colorToHSV(color, hsv)
+        hue = hsv[0]
+        saturation = hsv[1]
+        value = hsv[2]
+        invalidate()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        val pad = 2f * density
+        val barWidth = 28f * density
+        val gap = 12f * density
+        val top = paddingTop.toFloat() + pad
+        val bottom = height.toFloat() - paddingBottom - pad
+        val left = paddingLeft.toFloat() + pad
+        val right = width.toFloat() - paddingRight - pad
+        val squareRight = right - barWidth - gap
+        square.set(left, top, squareRight, bottom)
+        hueBar.set(squareRight + gap, top, right, bottom)
+
+        paint.shader = LinearGradient(
+            square.left, 0f, square.right, 0f,
+            intArrayOf(Color.RED, Color.YELLOW, Color.GREEN, Color.CYAN, Color.BLUE, Color.MAGENTA, Color.RED),
+            null, Shader.TileMode.CLAMP
+        )
+        canvas.drawRoundRect(square, 5f * density, 5f * density, paint)
+
+        paint.shader = LinearGradient(
+            0f, square.top, 0f, square.bottom,
+            intArrayOf(Color.WHITE, Color.TRANSPARENT, Color.BLACK),
+            floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP
+        )
+        canvas.drawRoundRect(square, 5f * density, 5f * density, paint)
+        paint.shader = null
+
+        paint.shader = LinearGradient(
+            0f, hueBar.top, 0f, hueBar.bottom,
+            intArrayOf(Color.RED, Color.MAGENTA, Color.BLUE, Color.CYAN, Color.GREEN, Color.YELLOW, Color.RED),
+            null, Shader.TileMode.CLAMP
+        )
+        canvas.drawRoundRect(hueBar, 5f * density, 5f * density, paint)
+        paint.shader = null
+
+        val markerX = square.left + saturation * square.width()
+        val markerY = square.top + (1f - value) * square.height()
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 2f * density
+        paint.color = Color.WHITE
+        canvas.drawCircle(markerX, markerY, 7f * density, paint)
+        paint.strokeWidth = density
+        paint.color = Color.BLACK
+        canvas.drawCircle(markerX, markerY, 9f * density, paint)
+        paint.style = Paint.Style.FILL
+
+        val hueY = hueBar.top + (hue / 360f) * hueBar.height()
+        paint.color = Color.WHITE
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 3f * density
+        canvas.drawRoundRect(
+            RectF(hueBar.left - density, hueY - 4f * density, hueBar.right + density, hueY + 4f * density),
+            4f * density, 4f * density, paint
+        )
+        paint.style = Paint.Style.FILL
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        val x = event.x
+        val y = event.y
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
+                if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                    draggingHue = hueBar.contains(x, y)
+                }
+                if (draggingHue) {
+                    hue = (((y - hueBar.top) / max(1f, hueBar.height())) * 360f).coerceIn(0f, 360f)
+                } else {
+                    saturation = ((x - square.left) / max(1f, square.width())).coerceIn(0f, 1f)
+                    value = (1f - (y - square.top) / max(1f, square.height())).coerceIn(0f, 1f)
+                }
+                invalidate()
+                val color = Color.HSVToColor(floatArrayOf(hue, saturation, value))
+                onColorChanged(color)
+                return true
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                draggingHue = false
+                performClick()
+                return true
+            }
+        }
+        return true
+    }
+
+    override fun performClick(): Boolean {
+        super.performClick()
+        return true
+    }
 }
