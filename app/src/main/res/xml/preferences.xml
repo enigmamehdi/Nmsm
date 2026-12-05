@@ -142,13 +142,7 @@
             android:summary="@string/pref_floating_swap_order_summary"
             android:defaultValue="false" />
 
-        <SwitchPreferenceCompat
-            android:key="floating_hide_below_1kb"
-            android:title="@string/pref_floating_hide_below_1kb"
-            android:summary="@string/pref_floating_hide_below_1kb_summary"
-            android:defaultValue="false" />
-
-        <EditTextPreference
+<EditTextPreference
             android:key="floating_download_x_manual"
             android:title="@string/pref_floating_download_x_title"
             android:summary="@string/pref_floating_download_x_summary"
