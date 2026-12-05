@@ -25,7 +25,7 @@
 <ListPreference
             android:key="speed_base"
             android:title="@string/pref_speed_base_title"
-            android:defaultValue="1000"
+            android:defaultValue="1024"
             android:entries="@array/speed_base_entries"
             android:entryValues="@array/speed_base_values"
             app:useSimpleSummaryProvider="true" />
@@ -74,7 +74,7 @@
             android:key="arrow_style"
             android:title="@string/pref_arrow_style_title"
             android:summary="@string/pref_arrow_style_summary"
-            android:defaultValue="arrows"
+            android:defaultValue="triangles"
             android:entries="@array/arrow_style_entries"
             android:entryValues="@array/arrow_style_values"
             android:icon="@drawable/ic_pref_arrows"
@@ -116,7 +116,7 @@
             android:key="floating_update_interval"
             android:title="@string/pref_update_interval_title"
             android:summary="@string/pref_update_interval_summary"
-            android:defaultValue="750"
+            android:defaultValue="1000"
             android:max="5000"
             app:min="100"
             app:showSeekBarValue="true" />
@@ -131,7 +131,7 @@
             android:key="floating_layout"
             android:title="@string/pref_floating_layout_title"
             android:summary="@string/pref_floating_layout_summary"
-            android:defaultValue="vertical"
+            android:defaultValue="horizontal"
             android:entries="@array/floating_layout_entries"
             android:entryValues="@array/floating_layout_values"
             app:useSimpleSummaryProvider="true" />
@@ -179,7 +179,7 @@
         <SeekBarPreference
             android:key="floating_font_size"
             android:title="@string/pref_floating_size_title"
-            android:defaultValue="22"
+            android:defaultValue="13"
             android:max="96"
             app:min="8"
             app:showSeekBarValue="true" />
@@ -188,7 +188,7 @@
         <SeekBarPreference
             android:key="floating_background_opacity"
             android:title="@string/pref_floating_background_opacity"
-            android:defaultValue="80"
+            android:defaultValue="50"
             android:max="100"
             app:min="0"
             app:showSeekBarValue="true" />
