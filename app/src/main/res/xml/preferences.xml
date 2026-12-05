@@ -100,6 +100,24 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:title="Wi-Fi text and arrow colors"
+        app:iconSpaceReserved="true">
+        <Preference android:key="wifi_download_text_hsl" android:title="Wi-Fi download text color" />
+        <Preference android:key="wifi_upload_text_hsl" android:title="Wi-Fi upload text color" />
+        <Preference android:key="wifi_download_arrow_hsl" android:title="Wi-Fi download arrow color" />
+        <Preference android:key="wifi_upload_arrow_hsl" android:title="Wi-Fi upload arrow color" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="Mobile data text and arrow colors"
+        app:iconSpaceReserved="true">
+        <Preference android:key="mobile_download_text_hsl" android:title="Mobile download text color" />
+        <Preference android:key="mobile_upload_text_hsl" android:title="Mobile upload text color" />
+        <Preference android:key="mobile_download_arrow_hsl" android:title="Mobile download arrow color" />
+        <Preference android:key="mobile_upload_arrow_hsl" android:title="Mobile upload arrow color" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:title="@string/pref_category_speed_colors"
         app:iconSpaceReserved="true">
 
