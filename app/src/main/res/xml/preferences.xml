@@ -186,6 +186,14 @@
         <Preference android:key="floating_background_hsl" android:title="@string/pref_floating_background_color" />
 
         <SeekBarPreference
+            android:key="floating_background_padding"
+            android:title="@string/pref_floating_background_padding"
+            android:defaultValue="0"
+            android:max="24"
+            app:min="0"
+            app:showSeekBarValue="true" />
+
+        <SeekBarPreference
             android:key="floating_background_opacity"
             android:title="@string/pref_floating_background_opacity"
             android:defaultValue="50"
