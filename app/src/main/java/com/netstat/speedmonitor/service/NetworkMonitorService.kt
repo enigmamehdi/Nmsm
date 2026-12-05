@@ -8,6 +8,8 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.net.TrafficStats
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -91,6 +93,17 @@ class NetworkMonitorService : Service() {
         manager.createNotificationChannel(channel)
     }
 
+    private fun currentNetworkIsWifi(): Boolean? {
+        val connectivity = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val network = connectivity.activeNetwork ?: return null
+        val capabilities = connectivity.getNetworkCapabilities(network) ?: return null
+        return when {
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> true
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> false
+            else -> null
+        }
+    }
+
     private fun updateSpeeds() {
         val currentRxBytes = TrafficStats.getTotalRxBytes()
         val currentTxBytes = TrafficStats.getTotalTxBytes()
@@ -112,7 +125,7 @@ class NetworkMonitorService : Service() {
 
             // Keep sampling traffic so the threshold can be detected, but suppress
             // the corresponding overlay label and UI value while it is below the limit.
-            floatingOverlay.update(rawDownloadSpeed, rawUploadSpeed, minimumBytesPerSecond)
+            floatingOverlay.update(rawDownloadSpeed, rawUploadSpeed, minimumBytesPerSecond, currentNetworkIsWifi())
             // Broadcast speed update to MainActivity
             val updateIntent =
                     Intent(ACTION_SPEED_UPDATE).apply {
