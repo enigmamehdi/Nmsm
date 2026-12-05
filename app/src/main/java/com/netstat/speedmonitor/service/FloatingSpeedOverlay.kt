@@ -111,7 +111,7 @@ class FloatingSpeedOverlay(private val context: Context) {
         }
         downView?.apply {
             text = composeLabel(downMark, formatted(downSpeed), speedColor(prefs, true, currentNetworkIsWifi), arrowColor(prefs, true, currentNetworkIsWifi))
-            setTextColor(speedColor(prefs, true, isWifi))
+            setTextColor(speedColor(prefs, true, currentNetworkIsWifi))
             textSize = prefs.getInt("floating_font_size", 22).coerceIn(1, 48).toFloat()
             val padding = dp(prefs.getInt("floating_background_padding", 0).coerceIn(0, 24))
             setPadding(padding, padding, padding, padding)
@@ -120,7 +120,7 @@ class FloatingSpeedOverlay(private val context: Context) {
         }
         upView?.apply {
             text = composeLabel(upMark, formatted(upSpeed), speedColor(prefs, false, currentNetworkIsWifi), arrowColor(prefs, false, currentNetworkIsWifi))
-            setTextColor(speedColor(prefs, false, isWifi))
+            setTextColor(speedColor(prefs, false, currentNetworkIsWifi))
             textSize = prefs.getInt("floating_font_size", 22).coerceIn(1, 48).toFloat()
             background = this@FloatingSpeedOverlay.background(prefs)
             visibility = if (showUp && upVisible) View.VISIBLE else View.GONE
