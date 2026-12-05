@@ -21,6 +21,15 @@
         <item>horizontal</item>
     </string-array>
 
+    <string-array name="speed_base_entries">
+        <item>1000 (SI)</item>
+        <item>1024 (IEC)</item>
+    </string-array>
+    <string-array name="speed_base_values">
+        <item>1000</item>
+        <item>1024</item>
+    </string-array>
+
     <string-array name="speed_unit_entries">
         <item>Auto (KB/s, MB/s)</item>
         <item>Bits per second (Kbps, Mbps)</item>
