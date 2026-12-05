@@ -35,7 +35,15 @@ class SettingsFragment : PreferenceFragmentCompat() {
         ColorSetting("floating_download_text_hsl", "Download text color", "#00FFFF"),
         ColorSetting("floating_upload_text_hsl", "Upload text color", "#00FF00"),
         ColorSetting("floating_download_arrow_hsl", "Download arrow color", "#00FFFF"),
-        ColorSetting("floating_upload_arrow_hsl", "Upload arrow color", "#00FF00")
+        ColorSetting("floating_upload_arrow_hsl", "Upload arrow color", "#00FF00"),
+        ColorSetting("wifi_download_text_hsl", "Wi-Fi download text color", "#00FFFF"),
+        ColorSetting("wifi_upload_text_hsl", "Wi-Fi upload text color", "#00FF00"),
+        ColorSetting("wifi_download_arrow_hsl", "Wi-Fi download arrow color", "#00FFFF"),
+        ColorSetting("wifi_upload_arrow_hsl", "Wi-Fi upload arrow color", "#00FF00"),
+        ColorSetting("mobile_download_text_hsl", "Mobile data download text color", "#00FFFF"),
+        ColorSetting("mobile_upload_text_hsl", "Mobile data upload text color", "#00FF00"),
+        ColorSetting("mobile_download_arrow_hsl", "Mobile data download arrow color", "#00FFFF"),
+        ColorSetting("mobile_upload_arrow_hsl", "Mobile data upload arrow color", "#00FF00")
     )
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
