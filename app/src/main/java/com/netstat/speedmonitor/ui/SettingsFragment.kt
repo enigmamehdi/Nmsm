@@ -47,7 +47,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
             }
         }
 
-        listOf("speed_unit", "speed_base", "speed_measure", "speed_decimal_places", "arrow_style")
+        listOf("speed_base", "speed_measure", "speed_min_threshold", "arrow_style")
             .forEach { key ->
                 findPreference<ListPreference>(key)?.summaryProvider =
                     ListPreference.SimpleSummaryProvider.getInstance()
