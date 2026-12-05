@@ -78,7 +78,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
             }
         }
 
-        listOf("speed_base", "speed_measure", "arrow_style")
+        listOf("speed_base", "speed_measure")
             .forEach { key ->
                 findPreference<ListPreference>(key)?.summaryProvider =
                     ListPreference.SimpleSummaryProvider.getInstance()
