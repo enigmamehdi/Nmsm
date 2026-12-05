@@ -55,6 +55,8 @@ class FloatingSpeedOverlay(private val context: Context) {
     }
 
     private fun attach(isDown: Boolean) {
+        if (isDown) lastDownSignature = null else lastUpSignature = null
+        lastBackgroundSignature = null
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         val xKey = if (isDown) "floating_download_x" else "floating_upload_x"
         val yKey = if (isDown) "floating_download_y" else "floating_upload_y"
