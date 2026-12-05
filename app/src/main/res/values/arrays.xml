@@ -21,13 +21,7 @@
         <item>horizontal</item>
     </string-array>
 
-    <string-array name="speed_unit_entries">
-        <item>Automatic scaling</item><item>Kilo</item><item>Mega</item>
-    </string-array>
-    <string-array name="speed_unit_values">
-        <item>auto</item><item>kilo</item><item>mega</item>
-    </string-array>
-    <string-array name="speed_base_entries">
+<string-array name="speed_base_entries">
         <item>Decimal (1000)</item><item>Binary (1024)</item>
     </string-array>
     <string-array name="speed_base_values">
@@ -39,13 +33,7 @@
     <string-array name="speed_measure_values">
         <item>bytes</item><item>bits</item>
     </string-array>
-    <string-array name="speed_decimal_places_entries">
-        <item>0</item><item>1</item><item>2</item><item>3</item>
-    </string-array>
-    <string-array name="speed_decimal_places_values">
-        <item>0</item><item>1</item><item>2</item><item>3</item>
-    </string-array>
-    <string-array name="arrow_style_entries">
+<string-array name="arrow_style_entries">
         <item>Arrows (↓ ↑)</item>
         <item>Triangles (▼ ▲)</item>
         <item>Letters (D U)</item>
