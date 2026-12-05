@@ -99,9 +99,8 @@ class NetworkMonitorService : Service() {
         val timeDiff = (currentTime - lastTime) / 1000.0
         if (timeDiff > 0) {
             val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
-            val minimumKbPerSecond = (prefs.getString("speed_min_threshold", "0") ?: "0")
-                .toIntOrNull()?.coerceIn(0, 100) ?: 0
-            val minimumBytesPerSecond = minimumKbPerSecond * 1024.0
+            val minimumBytesPerSecond = (prefs.getString("speed_min_bytes_per_second", "0") ?: "0")
+                .toLongOrNull()?.coerceAtLeast(0L)?.toDouble() ?: 0.0
             val rxDelta = currentRxBytes - lastRxBytes
             val txDelta = currentTxBytes - lastTxBytes
             val rawDownloadSpeed = if (rxDelta >= 0) rxDelta / timeDiff else 0.0
