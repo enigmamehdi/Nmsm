@@ -30,6 +30,13 @@ class FloatingSpeedOverlay(private val context: Context) {
     private var downVisible = true
     private var upVisible = true
     private var currentNetworkIsWifi: Boolean? = null
+    private var lastDownSignature: String? = null
+    private var lastUpSignature: String? = null
+    private var lastBackgroundSignature: Int? = null
+    private var lastDownX: Int? = null
+    private var lastDownY: Int? = null
+    private var lastUpX: Int? = null
+    private var lastUpY: Int? = null
 
     fun update(downloadSpeed: Double, uploadSpeed: Double, minimumBytesPerSecond: Double = 0.0, isWifi: Boolean? = null) {
         downSpeed = downloadSpeed
@@ -109,21 +116,52 @@ class FloatingSpeedOverlay(private val context: Context) {
             val value = SpeedFormatter.format(speed, base, measure)
             return if (showUnit) value else value.substringBefore(" ")
         }
-        downView?.apply {
-            text = composeLabel(downMark, formatted(downSpeed), speedColor(prefs, true, currentNetworkIsWifi), arrowColor(prefs, true, currentNetworkIsWifi))
-            setTextColor(speedColor(prefs, true, currentNetworkIsWifi))
-            textSize = prefs.getInt("floating_font_size", 22).coerceIn(1, 48).toFloat()
-            val padding = dp(prefs.getInt("floating_background_padding", 0).coerceIn(0, 24))
-            setPadding(padding, padding, padding, padding)
-            background = this@FloatingSpeedOverlay.background(prefs)
-            visibility = if (showDown && downVisible) View.VISIBLE else View.GONE
+        val fontSize = prefs.getInt("floating_font_size", 22).coerceIn(1, 48).toFloat()
+        val padding = dp(prefs.getInt("floating_background_padding", 0).coerceIn(0, 24))
+        val bgSignature = listOf(
+            prefs.getString("floating_background_hsl", "#202124"),
+            prefs.getInt("floating_background_opacity", 80),
+            prefs.getBoolean("floating_border_enabled", false),
+            prefs.getString("floating_border_hsl", "#FFFFFF")
+        ).hashCode()
+        if (lastBackgroundSignature != bgSignature) {
+            val drawableDown = background(prefs)
+            val drawableUp = background(prefs)
+            downView?.background = drawableDown
+            upView?.background = drawableUp
+            lastBackgroundSignature = bgSignature
         }
+
+        val downText = formatted(downSpeed)
+        val downTextColor = speedColor(prefs, true, currentNetworkIsWifi)
+        val downArrowColor = arrowColor(prefs, true, currentNetworkIsWifi)
+        val downShown = showDown && downVisible
+        val downSignature = listOf(downMark, downText, downTextColor, downArrowColor, fontSize, padding, downShown).hashCode().toString()
+        downView?.apply {
+            if (lastDownSignature != downSignature) {
+                text = composeLabel(downMark, downText, downTextColor, downArrowColor)
+                setTextColor(downTextColor)
+                textSize = fontSize
+                setPadding(padding, padding, padding, padding)
+                visibility = if (downShown) View.VISIBLE else View.GONE
+                lastDownSignature = downSignature
+            }
+        }
+
+        val upText = formatted(upSpeed)
+        val upTextColor = speedColor(prefs, false, currentNetworkIsWifi)
+        val upArrowColor = arrowColor(prefs, false, currentNetworkIsWifi)
+        val upShown = showUp && upVisible
+        val upSignature = listOf(upMark, upText, upTextColor, upArrowColor, fontSize, padding, upShown).hashCode().toString()
         upView?.apply {
-            text = composeLabel(upMark, formatted(upSpeed), speedColor(prefs, false, currentNetworkIsWifi), arrowColor(prefs, false, currentNetworkIsWifi))
-            setTextColor(speedColor(prefs, false, currentNetworkIsWifi))
-            textSize = prefs.getInt("floating_font_size", 22).coerceIn(1, 48).toFloat()
-            background = this@FloatingSpeedOverlay.background(prefs)
-            visibility = if (showUp && upVisible) View.VISIBLE else View.GONE
+            if (lastUpSignature != upSignature) {
+                text = composeLabel(upMark, upText, upTextColor, upArrowColor)
+                setTextColor(upTextColor)
+                textSize = fontSize
+                setPadding(padding, padding, padding, padding)
+                visibility = if (upShown) View.VISIBLE else View.GONE
+                lastUpSignature = upSignature
+            }
         }
         // Each label has independent X/Y coordinates. Horizontal layout only supplies
         // the initial upload position; the user can then position both labels freely.
@@ -145,14 +183,26 @@ class FloatingSpeedOverlay(private val context: Context) {
         val upY = if (prefs.contains("floating_upload_y")) prefs.getInt("floating_upload_y", upDefaultY)
             else prefs.getString("floating_upload_y_manual", null)?.toIntOrNull() ?: upDefaultY
         downLp?.let { lp ->
-            lp.x = downX.coerceAtLeast(0)
-            lp.y = downY.coerceAtLeast(-statusBarHeight())
-            try { wm.updateViewLayout(downView, lp) } catch (_: Exception) {}
+            val targetX = downX.coerceAtLeast(0)
+            val targetY = downY.coerceAtLeast(-statusBarHeight())
+            if (lastDownX != targetX || lastDownY != targetY) {
+                lp.x = targetX
+                lp.y = targetY
+                try { downView?.let { wm.updateViewLayout(it, lp) } } catch (_: Exception) {}
+                lastDownX = targetX
+                lastDownY = targetY
+            }
         }
         upLp?.let { lp ->
-            lp.x = upX.coerceAtLeast(0)
-            lp.y = upY.coerceAtLeast(-statusBarHeight())
-            try { wm.updateViewLayout(upView, lp) } catch (_: Exception) {}
+            val targetX = upX.coerceAtLeast(0)
+            val targetY = upY.coerceAtLeast(-statusBarHeight())
+            if (lastUpX != targetX || lastUpY != targetY) {
+                lp.x = targetX
+                lp.y = targetY
+                try { upView?.let { wm.updateViewLayout(it, lp) } } catch (_: Exception) {}
+                lastUpX = targetX
+                lastUpY = targetY
+            }
         }
     }
 
@@ -251,6 +301,8 @@ class FloatingSpeedOverlay(private val context: Context) {
         downView?.let { try { wm.removeView(it) } catch (_: Exception) {} }
         upView?.let { try { wm.removeView(it) } catch (_: Exception) {} }
         downView = null; upView = null; downLp = null; upLp = null
+        lastDownSignature = null; lastUpSignature = null; lastBackgroundSignature = null
+        lastDownX = null; lastDownY = null; lastUpX = null; lastUpY = null
     }
 
     private fun statusBarHeight(): Int {
