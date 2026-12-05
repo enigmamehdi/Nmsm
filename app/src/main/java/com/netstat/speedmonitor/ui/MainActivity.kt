@@ -45,7 +45,9 @@ class MainActivity : AppCompatActivity() {
         override fun onReceive(context: Context, intent: Intent) {
             val downloadSpeed = intent.getDoubleExtra(NetworkMonitorService.EXTRA_DOWNLOAD_SPEED, 0.0)
             val uploadSpeed = intent.getDoubleExtra(NetworkMonitorService.EXTRA_UPLOAD_SPEED, 0.0)
-            updateSpeedDisplay(downloadSpeed, uploadSpeed)
+            val downloadVisible = intent.getBooleanExtra("download_visible", true)
+            val uploadVisible = intent.getBooleanExtra("upload_visible", true)
+            updateSpeedDisplay(downloadSpeed, uploadSpeed, downloadVisible, uploadVisible)
             speedHistory.addDataPoint(downloadSpeed, uploadSpeed)
             binding.speedGraph.setData(
                 speedHistory.getDownloadHistory(),
@@ -235,12 +237,14 @@ class MainActivity : AppCompatActivity() {
         return false
     }
 
-    private fun updateSpeedDisplay(downloadSpeed: Double, uploadSpeed: Double) {
+    private fun updateSpeedDisplay(downloadSpeed: Double, uploadSpeed: Double, downloadVisible: Boolean, uploadVisible: Boolean) {
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
         val base = (prefs.getString("speed_base", "1000") ?: "1000").toIntOrNull() ?: 1000
         val measure = prefs.getString("speed_measure", "bytes") ?: "bytes"
         binding.tvDownloadSpeed.text = SpeedFormatter.format(downloadSpeed, base, measure)
         binding.tvUploadSpeed.text = SpeedFormatter.format(uploadSpeed, base, measure)
+        binding.tvDownloadSpeed.visibility = if (downloadVisible) View.VISIBLE else View.GONE
+        binding.tvUploadSpeed.visibility = if (uploadVisible) View.VISIBLE else View.GONE
         binding.speedGraph.setDisplayOptions(base, measure == "bits")
     }
 
