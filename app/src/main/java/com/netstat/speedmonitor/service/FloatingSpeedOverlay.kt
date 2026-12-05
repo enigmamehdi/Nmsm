@@ -170,10 +170,10 @@ class FloatingSpeedOverlay(private val context: Context) {
         val baseX = prefs.getString("floating_x_manual", null)?.toIntOrNull() ?: prefs.getInt("floating_x", dp(16))
         val baseY = prefs.getString("floating_y_manual", null)?.toIntOrNull() ?: prefs.getInt("floating_y", dp(120))
         val horizontal = prefs.getString("floating_layout", "vertical") == "horizontal"
-        downView?.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
-        upView?.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
-        val downHeight = downView?.measuredHeight ?: dp(40)
-        val downWidth = downView?.measuredWidth ?: dp(100)
+        // Calculate the download label bounds from its text metrics instead of
+        // running a full View.measure() pass on every sampling tick.
+        val downHeight = textHeight(downView, dp(40))
+        val downWidth = textWidth(downView, dp(100))
         val downX = if (prefs.contains("floating_download_x")) prefs.getInt("floating_download_x", baseX)
             else prefs.getString("floating_download_x_manual", null)?.toIntOrNull() ?: baseX
         val downY = if (prefs.contains("floating_download_y")) prefs.getInt("floating_download_y", baseY)
@@ -238,6 +238,19 @@ class FloatingSpeedOverlay(private val context: Context) {
         }
     }
 
+
+    private fun textWidth(view: TextView?, fallback: Int): Int {
+        if (view == null) return fallback
+        val value = view.text ?: return fallback
+        return kotlin.math.ceil(view.paint.measureText(value, 0, value.length).toDouble()).toInt() +
+            view.paddingLeft + view.paddingRight
+    }
+
+    private fun textHeight(view: TextView?, fallback: Int): Int {
+        if (view == null) return fallback
+        val metrics = view.paint.fontMetricsInt
+        return metrics.bottom - metrics.top + view.paddingTop + view.paddingBottom
+    }
 
     private fun composeLabel(marker: String, speed: String, speedColor: Int, markerColor: Int): CharSequence {
         if (marker.isEmpty()) return speed

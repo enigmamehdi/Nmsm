@@ -50,7 +50,7 @@ class NetworkMonitorService : Service() {
                 override fun run() {
                     updateSpeeds()
                     val interval = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this@NetworkMonitorService)
-                        .getInt("floating_update_interval", 750).coerceIn(100, 5000)
+                        .getInt("floating_update_interval", 1000).coerceIn(500, 5000)
                     handler.postDelayed(this, interval.toLong())
                 }
             }
