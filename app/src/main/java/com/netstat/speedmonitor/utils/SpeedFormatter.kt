@@ -1,47 +1,47 @@
 package com.netstat.speedmonitor.utils
 
+import java.util.Locale
+
 object SpeedFormatter {
-
-    private fun formatMax3Digits(value: Double): String {
-        return when {
-            value >= 100 -> String.format("%.0f", value)
-            value >= 10 -> String.format("%.1f", value)
-            else -> String.format("%.2f", value)
+    fun format(
+        bytesPerSecond: Double,
+        unit: String,
+        base: Int = 1000,
+        measure: String = "bytes",
+        decimalPlaces: Int = 2
+    ): String {
+        val radix = if (base == 1024) 1024.0 else 1000.0
+        val isBits = measure == "bits"
+        val rawValue = bytesPerSecond * if (isBits) 8.0 else 1.0
+        val power = when (unit) {
+            "kilo", "kbps", "KBps" -> 1
+            "mega", "mbps", "MBps" -> 2
+            "bps", "Bps" -> 0
+            else -> {
+                var p = 0
+                var scaled = rawValue
+                while (scaled >= radix && p < 3) {
+                    scaled /= radix
+                    p++
+                }
+                p
+            }
         }
-    }
-
-    fun format(bytesPerSecond: Double, unit: String): String {
-        return when (unit) {
-            "bps" -> formatBps(bytesPerSecond * 8)
-            "Bps" -> formatBps(bytesPerSecond, false)
-            "kbps" -> "${formatMax3Digits(bytesPerSecond * 8 / 1_000)} Kbps"
-            "KBps" -> "${formatMax3Digits(bytesPerSecond / 1_000)} KB/s"
-            "mbps" -> "${formatMax3Digits(bytesPerSecond * 8 / 1_000_000)} Mbps"
-            "MBps" -> "${formatMax3Digits(bytesPerSecond / 1_000_000)} MB/s"
-            else -> formatAuto(bytesPerSecond)
+        val divisor = when (power) {
+            1 -> radix
+            2 -> radix * radix
+            3 -> radix * radix * radix
+            else -> 1.0
         }
-    }
-
-    private fun formatBps(value: Double, isBits: Boolean = true): String {
-        val suffix = if (isBits) "bps" else "B/s"
-        return when {
-            value >= 1_000_000_000 ->
-                "${formatMax3Digits(value / 1_000_000_000)} G$suffix"
-            value >= 1_000_000 ->
-                "${formatMax3Digits(value / 1_000_000)} M$suffix"
-            value >= 1_000 ->
-                "${formatMax3Digits(value / 1_000)} K$suffix"
-            else -> "${formatMax3Digits(value)} $suffix"
+        val prefix = when (power) {
+            1 -> "K"
+            2 -> "M"
+            3 -> "G"
+            else -> ""
         }
-    }
-
-    private fun formatAuto(bytesPerSecond: Double): String {
-        return when {
-            bytesPerSecond >= 1_000_000 ->
-                "${formatMax3Digits(bytesPerSecond / 1_000_000)} MB/s"
-            bytesPerSecond >= 1_000 ->
-                "${formatMax3Digits(bytesPerSecond / 1_000)} KB/s"
-            else -> "${formatMax3Digits(bytesPerSecond)} B/s"
-        }
+        val suffix = if (isBits) "bit/s" else "Byte/s"
+        val digits = decimalPlaces.coerceIn(0, 3)
+        val number = String.format(Locale.US, "%.${digits}f", rawValue / divisor)
+        return "$number $prefix$suffix"
     }
 }

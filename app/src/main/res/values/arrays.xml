@@ -22,23 +22,28 @@
     </string-array>
 
     <string-array name="speed_unit_entries">
-        <item>Auto (KB/s, MB/s)</item>
-        <item>Bits per second (Kbps, Mbps)</item>
-        <item>Bytes per second (KB/s, MB/s)</item>
-        <item>Kilobits per second (Kbps)</item>
-        <item>Kilobytes per second (KB/s)</item>
-        <item>Megabits per second (Mbps)</item>
-        <item>Megabytes per second (MB/s)</item>
+        <item>Automatic scaling</item><item>Kilo</item><item>Mega</item>
     </string-array>
-
     <string-array name="speed_unit_values">
-        <item>auto</item>
-        <item>bps</item>
-        <item>Bps</item>
-        <item>kbps</item>
-        <item>KBps</item>
-        <item>mbps</item>
-        <item>MBps</item>
+        <item>auto</item><item>kilo</item><item>mega</item>
+    </string-array>
+    <string-array name="speed_base_entries">
+        <item>Decimal (1000)</item><item>Binary (1024)</item>
+    </string-array>
+    <string-array name="speed_base_values">
+        <item>1000</item><item>1024</item>
+    </string-array>
+    <string-array name="speed_measure_entries">
+        <item>Byte per second (Byte/s)</item><item>Bit per second (bit/s)</item>
+    </string-array>
+    <string-array name="speed_measure_values">
+        <item>bytes</item><item>bits</item>
+    </string-array>
+    <string-array name="speed_decimal_places_entries">
+        <item>0</item><item>1</item><item>2</item><item>3</item>
+    </string-array>
+    <string-array name="speed_decimal_places_values">
+        <item>0</item><item>1</item><item>2</item><item>3</item>
     </string-array>
     <string-array name="arrow_style_entries">
         <item>Arrows (↓ ↑)</item>
@@ -56,62 +61,4 @@
         <item>custom</item>
     </string-array>
 
-    <string-array name="arrow_color_entries">
-        <item>Same as speed</item>
-        <item>Custom HEX</item>
-        <item>White</item>
-        <item>Green</item>
-        <item>Red</item>
-        <item>Cyan</item>
-        <item>Yellow</item>
-    </string-array>
-    <string-array name="arrow_color_values">
-        <item>match</item>
-        <item>custom</item>
-        <item>white</item>
-        <item>green</item>
-        <item>red</item>
-        <item>cyan</item>
-        <item>yellow</item>
-    </string-array>
-
-    <string-array name="display_color_entries">
-        <item>White</item>
-        <item>Black</item>
-        <item>Green</item>
-        <item>Cyan</item>
-        <item>Yellow</item>
-        <item>Red</item>
-        <item>Orange</item>
-        <item>Custom HEX</item>
-    </string-array>
-
-    <string-array name="display_color_values">
-        <item>white</item>
-        <item>black</item>
-        <item>green</item>
-        <item>cyan</item>
-        <item>yellow</item>
-        <item>red</item>
-        <item>orange</item>
-        <item>custom</item>
-    </string-array>
-    <string-array name="floating_background_color_entries">
-        <item>Dark</item>
-        <item>Black</item>
-        <item>White</item>
-        <item>Blue</item>
-        <item>Green</item>
-        <item>Gray</item>
-        <item>Purple</item>
-    </string-array>
-    <string-array name="floating_background_color_values">
-        <item>dark</item>
-        <item>black</item>
-        <item>white</item>
-        <item>blue</item>
-        <item>green</item>
-        <item>gray</item>
-        <item>purple</item>
-    </string-array>
-</resources>
+    </resources>

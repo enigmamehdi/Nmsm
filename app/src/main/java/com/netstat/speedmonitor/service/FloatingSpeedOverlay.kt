@@ -47,6 +47,10 @@ class FloatingSpeedOverlay(private val context: Context) {
         val yKey = if (isDown) "floating_download_y" else "floating_upload_y"
         val legacyX = prefs.getString("floating_x_manual", null)?.toIntOrNull() ?: prefs.getInt("floating_x", dp(16))
         val legacyY = prefs.getString("floating_y_manual", null)?.toIntOrNull() ?: prefs.getInt("floating_y", dp(120))
+        val savedX = if (prefs.contains(xKey)) prefs.getInt(xKey, legacyX)
+            else prefs.getString(if (isDown) "floating_download_x_manual" else "floating_upload_x_manual", null)?.toIntOrNull() ?: legacyX
+        val savedY = if (prefs.contains(yKey)) prefs.getInt(yKey, legacyY)
+            else prefs.getString(if (isDown) "floating_download_y_manual" else "floating_upload_y_manual", null)?.toIntOrNull() ?: legacyY
         val view = TextView(context).apply {
             setPadding(dp(8), dp(6), dp(8), dp(6))
             textSize = prefs.getInt("floating_font_size", 22).coerceIn(1, 48).toFloat()
@@ -67,8 +71,8 @@ class FloatingSpeedOverlay(private val context: Context) {
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = prefs.getInt(xKey, legacyX).coerceAtLeast(0)
-            y = prefs.getInt(yKey, legacyY).coerceAtLeast(-statusBarHeight())
+            x = savedX.coerceAtLeast(0)
+            y = savedY.coerceAtLeast(-statusBarHeight())
         }
         try {
             wm.addView(view, lp)
@@ -79,9 +83,13 @@ class FloatingSpeedOverlay(private val context: Context) {
     private fun render() {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         val unit = prefs.getString("speed_unit", "auto") ?: "auto"
+        val base = (prefs.getString("speed_base", "1000") ?: "1000").toIntOrNull() ?: 1000
+        val measure = prefs.getString("speed_measure", "bytes") ?: "bytes"
+        val decimals = (prefs.getString("speed_decimal_places", "2") ?: "2").toIntOrNull()?.coerceIn(0, 3) ?: 2
         val hideLow = prefs.getBoolean("floating_hide_below_1kb", false)
-        val showDown = prefs.getBoolean("show_download", true) && (!hideLow || downSpeed >= 1000.0)
-        val showUp = prefs.getBoolean("show_upload", true) && (!hideLow || upSpeed >= 1000.0)
+        val threshold = if (base == 1024) 1024.0 else 1000.0
+        val showDown = prefs.getBoolean("show_download", true) && (!hideLow || downSpeed >= threshold)
+        val showUp = prefs.getBoolean("show_upload", true) && (!hideLow || upSpeed >= threshold)
         val arrow = prefs.getString("arrow_style", "arrows") ?: "arrows"
         val downMark = when (arrow) {
             "triangles" -> "▼"; "letters" -> "D"; "none" -> ""
@@ -95,8 +103,8 @@ class FloatingSpeedOverlay(private val context: Context) {
         }
         val showUnit = prefs.getBoolean("floating_show_unit", true)
         fun formatted(speed: Double): String {
-            val value = SpeedFormatter.format(speed, unit)
-            return if (showUnit) value else value.replace(Regex("\\s*[KMGT]?B/s$|\\s*[KMGT]?bps$", RegexOption.IGNORE_CASE), "")
+            val value = SpeedFormatter.format(speed, unit, base, measure, decimals)
+            return if (showUnit) value else value.substringBeforeLast(" ").takeIf { value.contains(" ") } ?: value
         }
         downView?.apply {
             text = composeLabel(downMark, formatted(downSpeed), speedColor(prefs, true), arrowColor(prefs, true))
@@ -121,16 +129,16 @@ class FloatingSpeedOverlay(private val context: Context) {
         upView?.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
         val downHeight = downView?.measuredHeight ?: dp(40)
         val downWidth = downView?.measuredWidth ?: dp(100)
-        val downX = prefs.getString("floating_download_x_manual", null)?.toIntOrNull()
-            ?: prefs.getInt("floating_download_x", baseX)
-        val downY = prefs.getString("floating_download_y_manual", null)?.toIntOrNull()
-            ?: prefs.getInt("floating_download_y", baseY)
+        val downX = if (prefs.contains("floating_download_x")) prefs.getInt("floating_download_x", baseX)
+            else prefs.getString("floating_download_x_manual", null)?.toIntOrNull() ?: baseX
+        val downY = if (prefs.contains("floating_download_y")) prefs.getInt("floating_download_y", baseY)
+            else prefs.getString("floating_download_y_manual", null)?.toIntOrNull() ?: baseY
         val upDefaultX = if (horizontal) downX + downWidth + dp(4) else downX
         val upDefaultY = if (horizontal) downY else downY + downHeight + dp(4)
-        val upX = prefs.getString("floating_upload_x_manual", null)?.toIntOrNull()
-            ?: prefs.getInt("floating_upload_x", upDefaultX)
-        val upY = prefs.getString("floating_upload_y_manual", null)?.toIntOrNull()
-            ?: prefs.getInt("floating_upload_y", upDefaultY)
+        val upX = if (prefs.contains("floating_upload_x")) prefs.getInt("floating_upload_x", upDefaultX)
+            else prefs.getString("floating_upload_x_manual", null)?.toIntOrNull() ?: upDefaultX
+        val upY = if (prefs.contains("floating_upload_y")) prefs.getInt("floating_upload_y", upDefaultY)
+            else prefs.getString("floating_upload_y_manual", null)?.toIntOrNull() ?: upDefaultY
         downLp?.let { lp ->
             lp.x = downX.coerceAtLeast(0)
             lp.y = downY.coerceAtLeast(-statusBarHeight())
@@ -162,9 +170,8 @@ class FloatingSpeedOverlay(private val context: Context) {
                     lp.x = max(0, startX + (event.rawX - rawX).toInt())
                     lp.y = max(-statusBarHeight(), startY + (event.rawY - rawY).toInt())
                     PreferenceManager.getDefaultSharedPreferences(context).edit()
-                        .putInt(xKey, lp.x).putInt(yKey, lp.y)
-                        .putString(if (isDown) "floating_download_x_manual" else "floating_upload_x_manual", lp.x.toString())
-                        .putString(if (isDown) "floating_download_y_manual" else "floating_upload_y_manual", lp.y.toString())
+                        .putInt(xKey, lp.x)
+                        .putInt(yKey, lp.y)
                         .apply()
                     try { wm.updateViewLayout(v, lp) } catch (_: Exception) {}
                     return true
@@ -185,32 +192,26 @@ class FloatingSpeedOverlay(private val context: Context) {
     }
 
     private fun arrowColor(prefs: android.content.SharedPreferences, isDown: Boolean): Int {
-        val key = if (isDown) "floating_download_arrow_color" else "floating_upload_arrow_color"
-        val customKey = if (isDown) "floating_download_arrow_custom_color" else "floating_upload_arrow_custom_color"
-        val selected = prefs.getString(key, "match") ?: "match"
-        if (selected == "match") return speedColor(prefs, isDown)
-        val raw = if (selected == "custom") prefs.getString(customKey, if (isDown) "#00FFFF" else "#00FF00") ?: "#FFFFFF" else selected
-        return parseColor(raw)
+        val key = if (isDown) "floating_download_arrow_hsl" else "floating_upload_arrow_hsl"
+        val fallback = if (isDown) "#00FFFF" else "#00FF00"
+        return parseColor(prefs.getString(key, fallback) ?: fallback)
     }
 
     private fun speedColor(prefs: android.content.SharedPreferences, isDown: Boolean): Int {
-        val key = if (isDown) "floating_download_color" else "floating_upload_color"
-        val customKey = if (isDown) "floating_download_custom_color" else "floating_upload_custom_color"
-        val default = if (isDown) "cyan" else "green"
-        val selected = prefs.getString(key, default) ?: default
-        val raw = if (selected == "custom") prefs.getString(customKey, if (isDown) "#00FFFF" else "#00FF00") ?: "#FFFFFF" else selected
-        return parseColor(raw)
+        val key = if (isDown) "floating_download_text_hsl" else "floating_upload_text_hsl"
+        val fallback = if (isDown) "#00FFFF" else "#00FF00"
+        return parseColor(prefs.getString(key, fallback) ?: fallback)
     }
 
     private fun background(prefs: android.content.SharedPreferences): GradientDrawable {
         val opacity = prefs.getInt("floating_background_opacity", 80).coerceIn(0, 100)
-        val base = parseColor(prefs.getString("floating_background_color", "dark") ?: "dark")
+        val base = parseColor(prefs.getString("floating_background_hsl", "#202124") ?: "#202124")
         val fill = Color.argb(opacity * 255 / 100, Color.red(base), Color.green(base), Color.blue(base))
         return GradientDrawable().apply {
             setColor(fill)
             cornerRadius = dp(12).toFloat()
             if (prefs.getBoolean("floating_border_enabled", false)) {
-                setStroke(dp(1), parseColor(prefs.getString("floating_border_color", "white") ?: "white"))
+                setStroke(dp(1), parseColor(prefs.getString("floating_border_hsl", "#FFFFFF") ?: "#FFFFFF"))
             } else setStroke(0, Color.TRANSPARENT)
         }
     }

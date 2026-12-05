@@ -30,6 +30,27 @@
             android:entryValues="@array/speed_unit_values"
             android:icon="@drawable/ic_pref_speed"
             app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:key="speed_base"
+            android:title="@string/pref_speed_base_title"
+            android:defaultValue="1000"
+            android:entries="@array/speed_base_entries"
+            android:entryValues="@array/speed_base_values"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:key="speed_measure"
+            android:title="@string/pref_speed_measure_title"
+            android:defaultValue="bytes"
+            android:entries="@array/speed_measure_entries"
+            android:entryValues="@array/speed_measure_values"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:key="speed_decimal_places"
+            android:title="@string/pref_speed_decimal_places_title"
+            android:defaultValue="2"
+            android:entries="@array/speed_decimal_places_entries"
+            android:entryValues="@array/speed_decimal_places_values"
+            app:useSimpleSummaryProvider="true" />
 
     </PreferenceCategory>
 
@@ -79,33 +100,12 @@
             android:defaultValue="↑"
             android:dialogMessage="@string/pref_custom_arrow_message" />
 
-        <ListPreference
-            android:key="floating_download_arrow_color"
-            android:title="@string/pref_download_arrow_color_title"
-            android:defaultValue="match"
-            android:entries="@array/arrow_color_entries"
-            android:entryValues="@array/arrow_color_values"
-            app:useSimpleSummaryProvider="true" />
+        <Preference android:key="floating_download_arrow_hsl" android:title="@string/pref_download_arrow_color_title" />
+        <Preference android:key="floating_upload_arrow_hsl" android:title="@string/pref_upload_arrow_color_title" />
 
-        <EditTextPreference
-            android:key="floating_download_arrow_custom_color"
-            android:title="@string/pref_download_arrow_custom_color_title"
-            android:defaultValue="#00FFFF"
-            android:inputType="textCapCharacters" />
+        <Preference android:key="floating_download_text_hsl" android:title="@string/pref_download_color_title" />
+        <Preference android:key="floating_upload_text_hsl" android:title="@string/pref_upload_color_title" />
 
-        <ListPreference
-            android:key="floating_upload_arrow_color"
-            android:title="@string/pref_upload_arrow_color_title"
-            android:defaultValue="match"
-            android:entries="@array/arrow_color_entries"
-            android:entryValues="@array/arrow_color_values"
-            app:useSimpleSummaryProvider="true" />
-
-        <EditTextPreference
-            android:key="floating_upload_arrow_custom_color"
-            android:title="@string/pref_upload_arrow_custom_color_title"
-            android:defaultValue="#00FF00"
-            android:inputType="textCapCharacters" />
 
     </PreferenceCategory>
 
@@ -113,39 +113,6 @@
         android:title="@string/pref_category_speed_colors"
         app:iconSpaceReserved="true">
 
-        <ListPreference
-            android:key="floating_download_color"
-            android:title="@string/pref_download_color_title"
-            android:defaultValue="cyan"
-            android:entries="@array/display_color_entries"
-            android:entryValues="@array/display_color_values"
-            app:useSimpleSummaryProvider="true" />
-
-        <ListPreference
-            android:key="floating_upload_color"
-            android:title="@string/pref_upload_color_title"
-            android:defaultValue="green"
-            android:entries="@array/display_color_entries"
-            android:entryValues="@array/display_color_values"
-            app:useSimpleSummaryProvider="true" />
-
-        <EditTextPreference
-            android:key="floating_download_custom_color"
-            android:title="@string/pref_download_custom_color_title"
-            android:dialogTitle="@string/pref_download_custom_color_title"
-            android:dialogMessage="@string/pref_custom_color_message"
-            android:defaultValue="#00FFFF"
-            android:inputType="textCapCharacters"
-            app:useSimpleSummaryProvider="true" />
-
-        <EditTextPreference
-            android:key="floating_upload_custom_color"
-            android:title="@string/pref_upload_custom_color_title"
-            android:dialogTitle="@string/pref_upload_custom_color_title"
-            android:dialogMessage="@string/pref_custom_color_message"
-            android:defaultValue="#00FF00"
-            android:inputType="textCapCharacters"
-            app:useSimpleSummaryProvider="true" />
 
     </PreferenceCategory>
 
@@ -230,14 +197,7 @@
             android:max="48"
             app:min="1"
             app:showSeekBarValue="true" />
-
-        <ListPreference
-            android:key="floating_background_color"
-            android:title="@string/pref_floating_background_color"
-            android:defaultValue="dark"
-            android:entries="@array/floating_background_color_entries"
-            android:entryValues="@array/floating_background_color_values"
-            app:useSimpleSummaryProvider="true" />
+        <Preference android:key="floating_background_hsl" android:title="@string/pref_floating_background_color" />
 
         <SeekBarPreference
             android:key="floating_background_opacity"
@@ -251,14 +211,7 @@
             android:key="floating_border_enabled"
             android:title="@string/pref_floating_border_enabled"
             android:defaultValue="false" />
-
-        <ListPreference
-            android:key="floating_border_color"
-            android:title="@string/pref_floating_border_color"
-            android:defaultValue="white"
-            android:entries="@array/display_color_entries"
-            android:entryValues="@array/display_color_values"
-            app:useSimpleSummaryProvider="true" />
+        <Preference android:key="floating_border_hsl" android:title="@string/pref_floating_border_color" />
 
         <Preference
             android:key="floating_overlay_permission"
