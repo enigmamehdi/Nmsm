@@ -180,8 +180,8 @@
             android:key="floating_font_size"
             android:title="@string/pref_floating_size_title"
             android:defaultValue="22"
-            android:max="48"
-            app:min="1"
+            android:max="96"
+            app:min="8"
             app:showSeekBarValue="true" />
         <Preference android:key="floating_background_hsl" android:title="@string/pref_floating_background_color" />
 
@@ -203,6 +203,22 @@
             android:key="floating_overlay_permission"
             android:title="@string/pref_floating_permission_title"
             android:summary="@string/pref_floating_permission_summary" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/pref_category_backup"
+        app:iconSpaceReserved="true">
+
+        <Preference
+            android:key="backup_settings"
+            android:title="@string/pref_backup_settings_title"
+            android:summary="@string/pref_backup_settings_summary" />
+
+        <Preference
+            android:key="restore_settings"
+            android:title="@string/pref_restore_settings_title"
+            android:summary="@string/pref_restore_settings_summary" />
 
     </PreferenceCategory>
 
