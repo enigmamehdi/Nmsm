@@ -32,7 +32,16 @@
     <string name="pref_theme_summary">Choose light, dark, or system default</string>
     <string name="pref_category_display">Display</string>
     <string name="pref_category_units">Speed Unit</string>
-    <string name="pref_category_arrows">Arrow Style</string>
+    <string name="pref_category_wifi_colors">Wi-Fi Colors</string>
+    <string name="pref_category_mobile_colors">Mobile Data Colors</string>
+    <string name="pref_wifi_download_text_color">Download text color</string>
+    <string name="pref_wifi_upload_text_color">Upload text color</string>
+    <string name="pref_wifi_download_arrow_color">Download arrow color</string>
+    <string name="pref_wifi_upload_arrow_color">Upload arrow color</string>
+    <string name="pref_mobile_download_text_color">Download text color</string>
+    <string name="pref_mobile_upload_text_color">Upload text color</string>
+    <string name="pref_mobile_download_arrow_color">Download arrow color</string>
+    <string name="pref_mobile_upload_arrow_color">Upload arrow color</string>
     <string name="pref_category_speed_colors">Download / Upload Colors</string>
     <string name="pref_speed_base_title">Calculation base</string>
     <string name="pref_speed_measure_title">Speed unit (B/s or b/s)</string>
