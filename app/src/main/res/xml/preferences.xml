@@ -22,15 +22,7 @@
         android:title="@string/pref_category_units"
         app:iconSpaceReserved="true">
 
-        <ListPreference
-            android:key="speed_unit"
-            android:title="@string/pref_speed_unit_title"
-            android:defaultValue="auto"
-            android:entries="@array/speed_unit_entries"
-            android:entryValues="@array/speed_unit_values"
-            android:icon="@drawable/ic_pref_speed"
-            app:useSimpleSummaryProvider="true" />
-        <ListPreference
+<ListPreference
             android:key="speed_base"
             android:title="@string/pref_speed_base_title"
             android:defaultValue="1000"
@@ -44,15 +36,7 @@
             android:entries="@array/speed_measure_entries"
             android:entryValues="@array/speed_measure_values"
             app:useSimpleSummaryProvider="true" />
-        <ListPreference
-            android:key="speed_decimal_places"
-            android:title="@string/pref_speed_decimal_places_title"
-            android:defaultValue="2"
-            android:entries="@array/speed_decimal_places_entries"
-            android:entryValues="@array/speed_decimal_places_values"
-            app:useSimpleSummaryProvider="true" />
-
-        <ListPreference
+<ListPreference
             android:key="speed_min_threshold"
             android:title="@string/pref_speed_min_threshold_title"
             android:summary="@string/pref_speed_min_threshold_summary"
