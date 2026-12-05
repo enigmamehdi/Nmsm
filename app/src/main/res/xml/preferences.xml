@@ -52,6 +52,14 @@
             android:entryValues="@array/speed_decimal_places_values"
             app:useSimpleSummaryProvider="true" />
 
+        <ListPreference
+            android:key="speed_min_threshold"
+            android:title="@string/pref_speed_min_threshold_title"
+            android:summary="@string/pref_speed_min_threshold_summary"
+            android:defaultValue="0"
+            android:entries="@array/speed_min_threshold_entries"
+            android:entryValues="@array/speed_min_threshold_values"
+            app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
 
     <PreferenceCategory
