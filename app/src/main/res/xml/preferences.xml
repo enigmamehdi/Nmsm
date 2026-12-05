@@ -65,56 +65,21 @@
     </PreferenceCategory>
 
     <PreferenceCategory
-        android:title="@string/pref_category_arrows"
+        android:title="@string/pref_category_wifi_colors"
         app:iconSpaceReserved="true">
-
-        <ListPreference
-            android:key="arrow_style"
-            android:title="@string/pref_arrow_style_title"
-            android:summary="@string/pref_arrow_style_summary"
-            android:defaultValue="triangles"
-            android:entries="@array/arrow_style_entries"
-            android:entryValues="@array/arrow_style_values"
-            android:icon="@drawable/ic_pref_arrows"
-            app:useSimpleSummaryProvider="true" />
-
-        <EditTextPreference
-            android:key="floating_custom_download_arrow"
-            android:title="@string/pref_custom_download_arrow_title"
-            android:defaultValue="↓"
-            android:dialogMessage="@string/pref_custom_arrow_message" />
-
-        <EditTextPreference
-            android:key="floating_custom_upload_arrow"
-            android:title="@string/pref_custom_upload_arrow_title"
-            android:defaultValue="↑"
-            android:dialogMessage="@string/pref_custom_arrow_message" />
-
-        <Preference android:key="floating_download_arrow_hsl" android:title="@string/pref_download_arrow_color_title" />
-        <Preference android:key="floating_upload_arrow_hsl" android:title="@string/pref_upload_arrow_color_title" />
-
-        <Preference android:key="floating_download_text_hsl" android:title="@string/pref_download_color_title" />
-        <Preference android:key="floating_upload_text_hsl" android:title="@string/pref_upload_color_title" />
-
-
+        <Preference android:key="wifi_download_text_hsl" android:title="@string/pref_wifi_download_text_color" />
+        <Preference android:key="wifi_upload_text_hsl" android:title="@string/pref_wifi_upload_text_color" />
+        <Preference android:key="wifi_download_arrow_hsl" android:title="@string/pref_wifi_download_arrow_color" />
+        <Preference android:key="wifi_upload_arrow_hsl" android:title="@string/pref_wifi_upload_arrow_color" />
     </PreferenceCategory>
 
     <PreferenceCategory
-        android:title="Wi-Fi text and arrow colors"
+        android:title="@string/pref_category_mobile_colors"
         app:iconSpaceReserved="true">
-        <Preference android:key="wifi_download_text_hsl" android:title="Wi-Fi download text color" />
-        <Preference android:key="wifi_upload_text_hsl" android:title="Wi-Fi upload text color" />
-        <Preference android:key="wifi_download_arrow_hsl" android:title="Wi-Fi download arrow color" />
-        <Preference android:key="wifi_upload_arrow_hsl" android:title="Wi-Fi upload arrow color" />
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:title="Mobile data text and arrow colors"
-        app:iconSpaceReserved="true">
-        <Preference android:key="mobile_download_text_hsl" android:title="Mobile download text color" />
-        <Preference android:key="mobile_upload_text_hsl" android:title="Mobile upload text color" />
-        <Preference android:key="mobile_download_arrow_hsl" android:title="Mobile download arrow color" />
-        <Preference android:key="mobile_upload_arrow_hsl" android:title="Mobile upload arrow color" />
+        <Preference android:key="mobile_download_text_hsl" android:title="@string/pref_mobile_download_text_color" />
+        <Preference android:key="mobile_upload_text_hsl" android:title="@string/pref_mobile_upload_text_color" />
+        <Preference android:key="mobile_download_arrow_hsl" android:title="@string/pref_mobile_download_arrow_color" />
+        <Preference android:key="mobile_upload_arrow_hsl" android:title="@string/pref_mobile_upload_arrow_color" />
     </PreferenceCategory>
 
     <PreferenceCategory
