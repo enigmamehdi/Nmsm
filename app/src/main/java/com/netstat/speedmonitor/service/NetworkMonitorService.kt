@@ -107,10 +107,7 @@ class NetworkMonitorService : Service() {
             val rawDownloadSpeed = if (rxDelta >= 0) rxDelta / timeDiff else 0.0
             val rawUploadSpeed = if (txDelta >= 0) txDelta / timeDiff else 0.0
             val downloadSpeed = if (rawDownloadSpeed >= minimumBytesPerSecond) rawDownloadSpeed else 0.0
-            val uploadSpeed = if (rawUploadSpeed >= minimumBytesPerSecond) rawUploadSpeed else 0.0 else {
-                        uploadZeroCount++
-                        if (uploadZeroCount >= ZERO_THRESHOLD) 0.0 else lastNonZeroUpload
-                    }
+            val uploadSpeed = if (rawUploadSpeed >= minimumBytesPerSecond) rawUploadSpeed else 0.0
 
             floatingOverlay.update(downloadSpeed, uploadSpeed)
             // Broadcast speed update to MainActivity
