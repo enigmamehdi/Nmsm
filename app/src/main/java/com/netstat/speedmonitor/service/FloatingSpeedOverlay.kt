@@ -30,7 +30,7 @@ class FloatingSpeedOverlay(private val context: Context) {
     private var downVisible = true
     private var upVisible = true
 
-    fun update(downloadSpeed: Double, uploadSpeed: Double, minimumBytesPerSecond: Double = 0.0) {
+    fun update(downloadSpeed: Double, uploadSpeed: Double, minimumBytesPerSecond: Double = 0.0, isWifi: Boolean? = null) {
         downSpeed = downloadSpeed
         upSpeed = uploadSpeed
         downVisible = downloadSpeed >= minimumBytesPerSecond
@@ -108,8 +108,8 @@ class FloatingSpeedOverlay(private val context: Context) {
             return if (showUnit) value else value.substringBefore(" ")
         }
         downView?.apply {
-            text = composeLabel(downMark, formatted(downSpeed), speedColor(prefs, true), arrowColor(prefs, true))
-            setTextColor(speedColor(prefs, true))
+            text = composeLabel(downMark, formatted(downSpeed), speedColor(prefs, true, isWifi), arrowColor(prefs, true, isWifi))
+            setTextColor(speedColor(prefs, true, isWifi))
             textSize = prefs.getInt("floating_font_size", 22).coerceIn(1, 48).toFloat()
             val padding = dp(prefs.getInt("floating_background_padding", 0).coerceIn(0, 24))
             setPadding(padding, padding, padding, padding)
@@ -117,8 +117,8 @@ class FloatingSpeedOverlay(private val context: Context) {
             visibility = if (showDown && downVisible) View.VISIBLE else View.GONE
         }
         upView?.apply {
-            text = composeLabel(upMark, formatted(upSpeed), speedColor(prefs, false), arrowColor(prefs, false))
-            setTextColor(speedColor(prefs, false))
+            text = composeLabel(upMark, formatted(upSpeed), speedColor(prefs, false, isWifi), arrowColor(prefs, false, isWifi))
+            setTextColor(speedColor(prefs, false, isWifi))
             textSize = prefs.getInt("floating_font_size", 22).coerceIn(1, 48).toFloat()
             background = this@FloatingSpeedOverlay.background(prefs)
             visibility = if (showUp && upVisible) View.VISIBLE else View.GONE
@@ -194,16 +194,26 @@ class FloatingSpeedOverlay(private val context: Context) {
         }
     }
 
-    private fun arrowColor(prefs: android.content.SharedPreferences, isDown: Boolean): Int {
-        val key = if (isDown) "floating_download_arrow_hsl" else "floating_upload_arrow_hsl"
+    private fun arrowColor(prefs: android.content.SharedPreferences, isDown: Boolean, isWifi: Boolean?): Int {
+        val fallbackKey = if (isDown) "floating_download_arrow_hsl" else "floating_upload_arrow_hsl"
+        val networkKey = when (isWifi) {
+            true -> if (isDown) "wifi_download_arrow_hsl" else "wifi_upload_arrow_hsl"
+            false -> if (isDown) "mobile_download_arrow_hsl" else "mobile_upload_arrow_hsl"
+            null -> null
+        }
         val fallback = if (isDown) "#00FFFF" else "#00FF00"
-        return parseColor(prefs.getString(key, fallback) ?: fallback)
+        return parseColor(networkKey?.let { prefs.getString(it, null) } ?: prefs.getString(fallbackKey, fallback) ?: fallback)
     }
 
-    private fun speedColor(prefs: android.content.SharedPreferences, isDown: Boolean): Int {
-        val key = if (isDown) "floating_download_text_hsl" else "floating_upload_text_hsl"
+    private fun speedColor(prefs: android.content.SharedPreferences, isDown: Boolean, isWifi: Boolean?): Int {
+        val fallbackKey = if (isDown) "floating_download_text_hsl" else "floating_upload_text_hsl"
+        val networkKey = when (isWifi) {
+            true -> if (isDown) "wifi_download_text_hsl" else "wifi_upload_text_hsl"
+            false -> if (isDown) "mobile_download_text_hsl" else "mobile_upload_text_hsl"
+            null -> null
+        }
         val fallback = if (isDown) "#00FFFF" else "#00FF00"
-        return parseColor(prefs.getString(key, fallback) ?: fallback)
+        return parseColor(networkKey?.let { prefs.getString(it, null) } ?: prefs.getString(fallbackKey, fallback) ?: fallback)
     }
 
     private fun background(prefs: android.content.SharedPreferences): GradientDrawable {
