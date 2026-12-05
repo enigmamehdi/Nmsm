@@ -237,10 +237,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateSpeedDisplay(downloadSpeed: Double, uploadSpeed: Double) {
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
-        val unit = prefs.getString("speed_unit", "auto") ?: "auto"
-        
-        binding.tvDownloadSpeed.text = SpeedFormatter.format(downloadSpeed, unit)
-        binding.tvUploadSpeed.text = SpeedFormatter.format(uploadSpeed, unit)
+        val base = (prefs.getString("speed_base", "1000") ?: "1000").toIntOrNull() ?: 1000
+        val measure = prefs.getString("speed_measure", "bytes") ?: "bytes"
+        binding.tvDownloadSpeed.text = SpeedFormatter.format(downloadSpeed, base, measure)
+        binding.tvUploadSpeed.text = SpeedFormatter.format(uploadSpeed, base, measure)
+        binding.speedGraph.setDisplayOptions(base, measure == "bits")
     }
 
     private fun updateUI() {
@@ -270,8 +271,10 @@ class MainActivity : AppCompatActivity() {
                 hideCardAnimated(binding.graphCard)
             }
 
-            binding.tvDownloadSpeed.text = "0 B/s"
-            binding.tvUploadSpeed.text = "0 B/s"
+            val measure = PreferenceManager.getDefaultSharedPreferences(this).getString("speed_measure", "bytes")
+            val zero = if (measure == "bits") "0 b/s" else "0 B/s"
+            binding.tvDownloadSpeed.text = zero
+            binding.tvUploadSpeed.text = zero
 
             stopPulseAnimation()
         }
