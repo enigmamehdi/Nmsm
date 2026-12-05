@@ -239,8 +239,9 @@ class MainActivity : AppCompatActivity() {
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
         val unit = prefs.getString("speed_unit", "auto") ?: "auto"
         
-        binding.tvDownloadSpeed.text = SpeedFormatter.format(downloadSpeed, unit)
-        binding.tvUploadSpeed.text = SpeedFormatter.format(uploadSpeed, unit)
+        val base = (prefs.getString("speed_base", "1024") ?: "1024").toIntOrNull() ?: 1024
+        binding.tvDownloadSpeed.text = SpeedFormatter.format(downloadSpeed, unit, base)
+        binding.tvUploadSpeed.text = SpeedFormatter.format(uploadSpeed, unit, base)
     }
 
     private fun updateUI() {
