@@ -82,14 +82,10 @@ class FloatingSpeedOverlay(private val context: Context) {
 
     private fun render() {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        val unit = prefs.getString("speed_unit", "auto") ?: "auto"
         val base = (prefs.getString("speed_base", "1000") ?: "1000").toIntOrNull() ?: 1000
         val measure = prefs.getString("speed_measure", "bytes") ?: "bytes"
-        val decimals = (prefs.getString("speed_decimal_places", "2") ?: "2").toIntOrNull()?.coerceIn(0, 3) ?: 2
-        val hideLow = prefs.getBoolean("floating_hide_below_1kb", false)
-        val threshold = if (base == 1024) 1024.0 else 1000.0
-        val showDown = prefs.getBoolean("show_download", true) && (!hideLow || downSpeed >= threshold)
-        val showUp = prefs.getBoolean("show_upload", true) && (!hideLow || upSpeed >= threshold)
+        val showDown = prefs.getBoolean("show_download", true)
+        val showUp = prefs.getBoolean("show_upload", true)
         val arrow = prefs.getString("arrow_style", "arrows") ?: "arrows"
         val downMark = when (arrow) {
             "triangles" -> "▼"; "letters" -> "D"; "none" -> ""
@@ -103,8 +99,8 @@ class FloatingSpeedOverlay(private val context: Context) {
         }
         val showUnit = prefs.getBoolean("floating_show_unit", true)
         fun formatted(speed: Double): String {
-            val value = SpeedFormatter.format(speed, unit, base, measure, decimals)
-            return if (showUnit) value else value.substringBeforeLast(" ").takeIf { value.contains(" ") } ?: value
+            val value = SpeedFormatter.format(speed, base, measure)
+            return if (showUnit) value else value.substringBefore(" ")
         }
         downView?.apply {
             text = composeLabel(downMark, formatted(downSpeed), speedColor(prefs, true), arrowColor(prefs, true))
