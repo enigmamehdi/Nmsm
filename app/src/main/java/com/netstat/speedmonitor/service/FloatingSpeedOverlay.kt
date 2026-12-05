@@ -102,14 +102,14 @@ class FloatingSpeedOverlay(private val context: Context) {
         downView?.apply {
             text = composeLabel(downMark, formatted(downSpeed), speedColor(prefs, true), arrowColor(prefs, true))
             setTextColor(speedColor(prefs, true))
-            textSize = prefs.getInt("floating_font_size", 22).coerceIn(1, 48).toFloat()
+            textSize = prefs.getInt("floating_font_size", 13).coerceIn(1, 48).toFloat()
             background = this@FloatingSpeedOverlay.background(prefs)
             visibility = if (showDown) View.VISIBLE else View.GONE
         }
         upView?.apply {
             text = composeLabel(upMark, formatted(upSpeed), speedColor(prefs, false), arrowColor(prefs, false))
             setTextColor(speedColor(prefs, false))
-            textSize = prefs.getInt("floating_font_size", 22).coerceIn(1, 48).toFloat()
+            textSize = prefs.getInt("floating_font_size", 13).coerceIn(1, 48).toFloat()
             background = this@FloatingSpeedOverlay.background(prefs)
             visibility = if (showUp) View.VISIBLE else View.GONE
         }
