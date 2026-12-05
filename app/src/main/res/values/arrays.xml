@@ -21,14 +21,20 @@
         <item>horizontal</item>
     </string-array>
 
-<string-array name="speed_base_entries">
+<string-array name="speed_min_threshold_entries">
+        <item>Off (0 KB/s)</item><item>1 KB/s</item><item>2 KB/s</item><item>5 KB/s</item><item>10 KB/s</item><item>20 KB/s</item><item>50 KB/s</item><item>100 KB/s</item>
+    </string-array>
+    <string-array name="speed_min_threshold_values">
+        <item>0</item><item>1</item><item>2</item><item>5</item><item>10</item><item>20</item><item>50</item><item>100</item>
+    </string-array>
+    <string-array name="speed_base_entries">
         <item>Decimal (1000)</item><item>Binary (1024)</item>
     </string-array>
     <string-array name="speed_base_values">
         <item>1000</item><item>1024</item>
     </string-array>
     <string-array name="speed_measure_entries">
-        <item>Byte per second (Byte/s)</item><item>Bit per second (bit/s)</item>
+        <item>Byte per second (B/s)</item><item>Bit per second (b/s)</item>
     </string-array>
     <string-array name="speed_measure_values">
         <item>bytes</item><item>bits</item>
