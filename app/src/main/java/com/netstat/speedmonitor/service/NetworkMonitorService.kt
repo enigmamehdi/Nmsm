@@ -68,6 +68,8 @@ class NetworkMonitorService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         startForeground(NOTIFICATION_ID, createNotification())
+        // A service may receive repeated start commands; keep only one sampling loop.
+        handler.removeCallbacks(updateRunnable)
         handler.post(updateRunnable)
         return START_STICKY
     }
@@ -125,7 +127,9 @@ class NetworkMonitorService : Service() {
 
             // Keep sampling traffic so the threshold can be detected, but suppress
             // the corresponding overlay label and UI value while it is below the limit.
-            floatingOverlay.update(rawDownloadSpeed, rawUploadSpeed, minimumBytesPerSecond, currentNetworkIsWifi())
+            val overlayEnabled = prefs.getBoolean("floating_overlay_enabled", false)
+            val networkType = if (overlayEnabled) currentNetworkIsWifi() else null
+            floatingOverlay.update(rawDownloadSpeed, rawUploadSpeed, minimumBytesPerSecond, networkType)
             // Broadcast speed update to MainActivity
             val updateIntent =
                     Intent(ACTION_SPEED_UPDATE).apply {
