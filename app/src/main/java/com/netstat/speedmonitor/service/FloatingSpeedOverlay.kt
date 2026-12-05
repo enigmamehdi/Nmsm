@@ -52,7 +52,8 @@ class FloatingSpeedOverlay(private val context: Context) {
         val savedY = if (prefs.contains(yKey)) prefs.getInt(yKey, legacyY)
             else prefs.getString(if (isDown) "floating_download_y_manual" else "floating_upload_y_manual", null)?.toIntOrNull() ?: legacyY
         val view = TextView(context).apply {
-            setPadding(dp(8), dp(6), dp(8), dp(6))
+            val padding = prefs.getInt("floating_background_padding", 0).coerceIn(0, 24)
+            setPadding(dp(padding), dp(padding), dp(padding), dp(padding))
             textSize = prefs.getInt("floating_font_size", 22).coerceIn(8, 96).toFloat()
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             background = background(prefs)
@@ -106,6 +107,8 @@ class FloatingSpeedOverlay(private val context: Context) {
             text = composeLabel(downMark, formatted(downSpeed), speedColor(prefs, true), arrowColor(prefs, true))
             setTextColor(speedColor(prefs, true))
             textSize = prefs.getInt("floating_font_size", 22).coerceIn(1, 48).toFloat()
+            val padding = dp(prefs.getInt("floating_background_padding", 0).coerceIn(0, 24))
+            setPadding(padding, padding, padding, padding)
             background = this@FloatingSpeedOverlay.background(prefs)
             visibility = if (showDown) View.VISIBLE else View.GONE
         }
