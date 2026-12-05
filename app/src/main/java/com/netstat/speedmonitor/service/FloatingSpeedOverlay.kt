@@ -49,7 +49,7 @@ class FloatingSpeedOverlay(private val context: Context) {
         val legacyY = prefs.getString("floating_y_manual", null)?.toIntOrNull() ?: prefs.getInt("floating_y", dp(120))
         val view = TextView(context).apply {
             setPadding(dp(8), dp(6), dp(8), dp(6))
-            textSize = prefs.getInt("floating_font_size", 22).coerceIn(1, 48).toFloat()
+            textSize = prefs.getInt("floating_font_size", 13).coerceIn(1, 48).toFloat()
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             background = background(prefs)
             elevation = dp(8).toFloat()
@@ -82,7 +82,7 @@ class FloatingSpeedOverlay(private val context: Context) {
         val hideLow = prefs.getBoolean("floating_hide_below_1kb", false)
         val showDown = prefs.getBoolean("show_download", true) && (!hideLow || downSpeed >= 1000.0)
         val showUp = prefs.getBoolean("show_upload", true) && (!hideLow || upSpeed >= 1000.0)
-        val arrow = prefs.getString("arrow_style", "arrows") ?: "arrows"
+        val arrow = prefs.getString("arrow_style", "triangles") ?: "triangles"
         val downMark = when (arrow) {
             "triangles" -> "▼"; "letters" -> "D"; "none" -> ""
             "custom" -> prefs.getString("floating_custom_download_arrow", "↓") ?: "↓"
@@ -95,7 +95,8 @@ class FloatingSpeedOverlay(private val context: Context) {
         }
         val showUnit = prefs.getBoolean("floating_show_unit", true)
         fun formatted(speed: Double): String {
-            val value = SpeedFormatter.format(speed, unit)
+            val base = (prefs.getString("speed_base", "1024") ?: "1024").toIntOrNull() ?: 1024
+            val value = SpeedFormatter.format(speed, unit, base)
             return if (showUnit) value else value.replace(Regex("\\s*[KMGT]?B/s$|\\s*[KMGT]?bps$", RegexOption.IGNORE_CASE), "")
         }
         downView?.apply {
@@ -115,7 +116,7 @@ class FloatingSpeedOverlay(private val context: Context) {
         // Apply spacing and the selected initial layout until the user moves either label.
         val baseX = prefs.getString("floating_x_manual", null)?.toIntOrNull() ?: prefs.getInt("floating_x", dp(16))
         val baseY = prefs.getString("floating_y_manual", null)?.toIntOrNull() ?: prefs.getInt("floating_y", dp(120))
-        val horizontal = prefs.getString("floating_layout", "vertical") == "horizontal"
+        val horizontal = prefs.getString("floating_layout", "horizontal") == "horizontal"
         val spacing = prefs.getInt("floating_horizontal_spacing", 40).coerceIn(40, 200)
         downView?.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
         val width = downView?.measuredWidth ?: dp(100)
@@ -189,7 +190,7 @@ class FloatingSpeedOverlay(private val context: Context) {
     }
 
     private fun background(prefs: android.content.SharedPreferences): GradientDrawable {
-        val opacity = prefs.getInt("floating_background_opacity", 80).coerceIn(0, 100)
+        val opacity = prefs.getInt("floating_background_opacity", 50).coerceIn(0, 100)
         val base = parseColor(prefs.getString("floating_background_color", "dark") ?: "dark")
         val fill = Color.argb(opacity * 255 / 100, Color.red(base), Color.green(base), Color.blue(base))
         return GradientDrawable().apply {
