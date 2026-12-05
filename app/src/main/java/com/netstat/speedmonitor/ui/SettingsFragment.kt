@@ -5,6 +5,13 @@ import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.net.Uri
+import androidx.activity.result.contract.ActivityResultContracts
+import org.json.JSONArray
+import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.SeekBar
@@ -34,6 +41,22 @@ class SettingsFragment : PreferenceFragmentCompat() {
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.preferences, rootKey)
         val prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
+
+        val backupLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+            if (uri != null) exportSettings(uri)
+        }
+        val restoreLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) importSettings(uri)
+        }
+        findPreference<Preference>("backup_settings")?.setOnPreferenceClickListener {
+            val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
+            backupLauncher.launch("Nmsm-settings-$stamp.json")
+            true
+        }
+        findPreference<Preference>("restore_settings")?.setOnPreferenceClickListener {
+            restoreLauncher.launch(arrayOf("application/json", "text/json", "*/*"))
+            true
+        }
 
         findPreference<ListPreference>("theme_mode")?.apply {
             summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
@@ -94,6 +117,71 @@ class SettingsFragment : PreferenceFragmentCompat() {
         findPreference<Preference>("source_code")?.setOnPreferenceClickListener {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/enigmamehdi/net-stat")))
             true
+        }
+    }
+
+
+    private fun exportSettings(uri: Uri) {
+        try {
+            val all = PreferenceManager.getDefaultSharedPreferences(requireContext()).all
+            val values = JSONObject()
+            all.forEach { (key, value) ->
+                val item = JSONObject()
+                when (value) {
+                    is String -> { item.put("type", "string"); item.put("value", value) }
+                    is Boolean -> { item.put("type", "boolean"); item.put("value", value) }
+                    is Int -> { item.put("type", "int"); item.put("value", value) }
+                    is Long -> { item.put("type", "long"); item.put("value", value) }
+                    is Float -> { item.put("type", "float"); item.put("value", value.toDouble()) }
+                    is Set<*> -> {
+                        item.put("type", "string_set")
+                        item.put("value", JSONArray(value.filterIsInstance<String>()))
+                    }
+                }
+                if (item.has("type")) values.put(key, item)
+            }
+            val backup = JSONObject().put("format", "nmsm-settings").put("version", 1).put("preferences", values)
+            requireContext().contentResolver.openOutputStream(uri)?.bufferedWriter(Charsets.UTF_8)?.use {
+                it.write(backup.toString(2))
+            } ?: error("Unable to open destination")
+            Toast.makeText(requireContext(), R.string.settings_backup_success, Toast.LENGTH_LONG).show()
+        } catch (error: Exception) {
+            Toast.makeText(requireContext(), getString(R.string.settings_backup_failed, error.localizedMessage ?: ""), Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun importSettings(uri: Uri) {
+        try {
+            val raw = requireContext().contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                ?: error("Unable to open file")
+            val backup = JSONObject(raw)
+            require(backup.optString("format") == "nmsm-settings" && backup.optInt("version") == 1) {
+                "Unsupported backup file"
+            }
+            val values = backup.getJSONObject("preferences")
+            val editor = PreferenceManager.getDefaultSharedPreferences(requireContext()).edit().clear()
+            val keys = values.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                val item = values.getJSONObject(key)
+                when (item.getString("type")) {
+                    "string" -> editor.putString(key, item.getString("value"))
+                    "boolean" -> editor.putBoolean(key, item.getBoolean("value"))
+                    "int" -> editor.putInt(key, item.getInt("value"))
+                    "long" -> editor.putLong(key, item.getLong("value"))
+                    "float" -> editor.putFloat(key, item.getDouble("value").toFloat())
+                    "string_set" -> {
+                        val array = item.getJSONArray("value")
+                        val set = (0 until array.length()).map { array.getString(it) }.toSet()
+                        editor.putStringSet(key, set)
+                    }
+                    else -> error("Unknown preference type")
+                }
+            }
+            check(editor.commit()) { "Could not save settings" }
+            Toast.makeText(requireContext(), R.string.settings_restore_success, Toast.LENGTH_LONG).show()
+        } catch (error: Exception) {
+            Toast.makeText(requireContext(), getString(R.string.settings_restore_failed, error.localizedMessage ?: ""), Toast.LENGTH_LONG).show()
         }
     }
 
