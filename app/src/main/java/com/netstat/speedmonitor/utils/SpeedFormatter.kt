@@ -24,7 +24,7 @@ object SpeedFormatter {
             3 -> "G"
             else -> ""
         }
-        val digits = if (bytesPerSecond >= radix * radix) 2 else 0
+        val digits = if (bytesPerSecond >= radix * radix) 1 else 0
         val number = String.format(Locale.US, "%.${digits}f", rawValue / divisor)
         return "$number $prefix${if (isBits) "b/s" else "B/s"}"
     }
