@@ -12,43 +12,33 @@
         <item>dark</item>
     </string-array>
 
-    <string-array name="speed_unit_entries">
-        <item>Auto (KB/s, MB/s)</item>
-        <item>Bits per second (Kbps, Mbps)</item>
-        <item>Bytes per second (KB/s, MB/s)</item>
-        <item>Kilobits per second (Kbps)</item>
-        <item>Kilobytes per second (KB/s)</item>
-        <item>Megabits per second (Mbps)</item>
-        <item>Megabytes per second (MB/s)</item>
+    <string-array name="floating_layout_entries">
+        <item>Vertical (two rows)</item>
+        <item>Horizontal (one row)</item>
+    </string-array>
+    <string-array name="floating_layout_values">
+        <item>vertical</item>
+        <item>horizontal</item>
     </string-array>
 
-    <string-array name="speed_unit_values">
-        <item>auto</item>
-        <item>bps</item>
-        <item>Bps</item>
-        <item>kbps</item>
-        <item>KBps</item>
-        <item>mbps</item>
-        <item>MBps</item>
+<string-array name="speed_base_entries">
+        <item>Decimal (1000)</item><item>Binary (1024)</item>
     </string-array>
-
-    <string-array name="icon_style_entries">
-        <item>Combined (Download + Upload)</item>
-        <item>Download Only</item>
-        <item>Upload Only</item>
+    <string-array name="speed_base_values">
+        <item>1000</item><item>1024</item>
     </string-array>
-
-    <string-array name="icon_style_values">
-        <item>combined</item>
-        <item>download_only</item>
-        <item>upload_only</item>
+    <string-array name="speed_measure_entries">
+        <item>Byte per second (B/s)</item><item>Bit per second (b/s)</item>
     </string-array>
-
-    <string-array name="arrow_style_entries">
+    <string-array name="speed_measure_values">
+        <item>bytes</item><item>bits</item>
+    </string-array>
+<string-array name="arrow_style_entries">
         <item>Arrows (↓ ↑)</item>
         <item>Triangles (▼ ▲)</item>
         <item>Letters (D U)</item>
         <item>None</item>
+        <item>Custom</item>
     </string-array>
 
     <string-array name="arrow_style_values">
@@ -56,39 +46,7 @@
         <item>triangles</item>
         <item>letters</item>
         <item>none</item>
+        <item>custom</item>
     </string-array>
 
-    <string-array name="icon_color_entries">
-        <item>White</item>
-        <item>Black</item>
-        <item>Green</item>
-        <item>Cyan</item>
-        <item>Yellow</item>
-        <item>Red</item>
-        <item>Orange</item>
-    </string-array>
-
-    <string-array name="icon_color_values">
-        <item>white</item>
-        <item>black</item>
-        <item>green</item>
-        <item>cyan</item>
-        <item>yellow</item>
-        <item>red</item>
-        <item>orange</item>
-    </string-array>
-
-    <string-array name="font_style_entries">
-        <item>Normal</item>
-        <item>Bold</item>
-        <item>Italic</item>
-        <item>Bold Italic</item>
-    </string-array>
-
-    <string-array name="font_style_values">
-        <item>normal</item>
-        <item>bold</item>
-        <item>italic</item>
-        <item>bold_italic</item>
-    </string-array>
-</resources>
+    </resources>

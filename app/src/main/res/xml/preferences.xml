@@ -22,15 +22,26 @@
         android:title="@string/pref_category_units"
         app:iconSpaceReserved="true">
 
-        <ListPreference
-            android:key="speed_unit"
-            android:title="@string/pref_speed_unit_title"
-            android:defaultValue="auto"
-            android:entries="@array/speed_unit_entries"
-            android:entryValues="@array/speed_unit_values"
-            android:icon="@drawable/ic_pref_speed"
+<ListPreference
+            android:key="speed_base"
+            android:title="@string/pref_speed_base_title"
+            android:defaultValue="1024"
+            android:entries="@array/speed_base_entries"
+            android:entryValues="@array/speed_base_values"
             app:useSimpleSummaryProvider="true" />
-
+        <ListPreference
+            android:key="speed_measure"
+            android:title="@string/pref_speed_measure_title"
+            android:defaultValue="bytes"
+            android:entries="@array/speed_measure_entries"
+            android:entryValues="@array/speed_measure_values"
+            app:useSimpleSummaryProvider="true" />
+<EditTextPreference
+            android:key="speed_min_bytes_per_second"
+            android:title="@string/pref_speed_min_threshold_title"
+            android:summary="@string/pref_speed_min_threshold_summary"
+            android:defaultValue="0"
+            android:inputType="number" />
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -54,70 +65,149 @@
     </PreferenceCategory>
 
     <PreferenceCategory
-        android:title="@string/pref_category_icon"
+        android:title="@string/pref_category_wifi_colors"
+        app:iconSpaceReserved="true">
+        <Preference android:key="wifi_download_text_hsl" android:title="@string/pref_wifi_download_text_color" />
+        <Preference android:key="wifi_upload_text_hsl" android:title="@string/pref_wifi_upload_text_color" />
+        <Preference android:key="wifi_download_arrow_hsl" android:title="@string/pref_wifi_download_arrow_color" />
+        <Preference android:key="wifi_upload_arrow_hsl" android:title="@string/pref_wifi_upload_arrow_color" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/pref_category_mobile_colors"
+        app:iconSpaceReserved="true">
+        <Preference android:key="mobile_download_text_hsl" android:title="@string/pref_mobile_download_text_color" />
+        <Preference android:key="mobile_upload_text_hsl" android:title="@string/pref_mobile_upload_text_color" />
+        <Preference android:key="mobile_download_arrow_hsl" android:title="@string/pref_mobile_download_arrow_color" />
+        <Preference android:key="mobile_upload_arrow_hsl" android:title="@string/pref_mobile_upload_arrow_color" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/pref_category_speed_colors"
         app:iconSpaceReserved="true">
 
-        <ListPreference
-            android:key="icon_style"
-            android:title="@string/pref_icon_style_title"
-            android:defaultValue="combined"
-            android:entries="@array/icon_style_entries"
-            android:entryValues="@array/icon_style_values"
-            android:icon="@drawable/ic_pref_style"
-            app:useSimpleSummaryProvider="true" />
 
-        <ListPreference
-            android:key="arrow_style"
-            android:title="@string/pref_arrow_style_title"
-            android:summary="@string/pref_arrow_style_summary"
-            android:defaultValue="arrows"
-            android:entries="@array/arrow_style_entries"
-            android:entryValues="@array/arrow_style_values"
-            android:icon="@drawable/ic_pref_arrows"
-            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
 
-        <SwitchPreferenceCompat
-            android:key="show_unit_in_icon"
-            android:title="@string/pref_show_unit_icon_title"
-            android:summary="@string/pref_show_unit_icon_summary"
-            android:icon="@drawable/ic_pref_unit"
-            android:defaultValue="true" />
-
-        <SwitchPreferenceCompat
-            android:key="hide_notification"
-            android:title="@string/pref_hide_notification_title"
-            android:summary="@string/pref_hide_notification_summary"
-            android:icon="@drawable/ic_pref_notification"
-            android:defaultValue="false" />
+    <PreferenceCategory
+        android:title="@string/pref_category_floating"
+        app:iconSpaceReserved="true">
 
         <SeekBarPreference
-            android:key="icon_font_size"
-            android:title="@string/pref_icon_size_title"
-            android:icon="@drawable/ic_pref_textsize"
-            android:defaultValue="16"
-            android:max="20"
-            app:min="8"
+            android:key="floating_update_interval"
+            android:title="@string/pref_update_interval_title"
+            android:summary="@string/pref_update_interval_summary"
+            android:defaultValue="1000"
+            android:max="5000"
+            app:min="500"
             app:showSeekBarValue="true" />
 
-        <ListPreference
-            android:key="icon_text_color"
-            android:title="@string/pref_icon_color_title"
-            android:summary="@string/pref_icon_color_summary"
-            android:defaultValue="white"
-            android:entries="@array/icon_color_entries"
-            android:entryValues="@array/icon_color_values"
-            android:icon="@drawable/ic_pref_color"
-            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            android:key="floating_overlay_enabled"
+            android:title="@string/pref_floating_enabled_title"
+            android:summary="@string/pref_floating_enabled_summary"
+            android:defaultValue="false" />
 
         <ListPreference
-            android:key="icon_font_style"
-            android:title="@string/pref_font_style_title"
-            android:summary="@string/pref_font_style_summary"
-            android:defaultValue="bold"
-            android:entries="@array/font_style_entries"
-            android:entryValues="@array/font_style_values"
-            android:icon="@drawable/ic_pref_fontstyle"
+            android:key="floating_layout"
+            android:title="@string/pref_floating_layout_title"
+            android:summary="@string/pref_floating_layout_summary"
+            android:defaultValue="horizontal"
+            android:entries="@array/floating_layout_entries"
+            android:entryValues="@array/floating_layout_values"
             app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreferenceCompat
+            android:key="floating_swap_upload_download"
+            android:title="@string/pref_floating_swap_order_title"
+            android:summary="@string/pref_floating_swap_order_summary"
+            android:defaultValue="false" />
+
+<EditTextPreference
+            android:key="floating_download_x_manual"
+            android:title="@string/pref_floating_download_x_title"
+            android:summary="@string/pref_floating_download_x_summary"
+            android:defaultValue="16"
+            android:inputType="numberSigned" />
+
+        <EditTextPreference
+            android:key="floating_download_y_manual"
+            android:title="@string/pref_floating_download_y_title"
+            android:summary="@string/pref_floating_download_y_summary"
+            android:defaultValue="120"
+            android:inputType="numberSigned" />
+
+        <EditTextPreference
+            android:key="floating_upload_x_manual"
+            android:title="@string/pref_floating_upload_x_title"
+            android:summary="@string/pref_floating_upload_x_summary"
+            android:defaultValue=""
+            android:inputType="numberSigned" />
+
+        <EditTextPreference
+            android:key="floating_upload_y_manual"
+            android:title="@string/pref_floating_upload_y_title"
+            android:summary="@string/pref_floating_upload_y_summary"
+            android:defaultValue=""
+            android:inputType="numberSigned" />
+
+        <SwitchPreferenceCompat
+            android:key="floating_show_unit"
+            android:title="@string/pref_floating_show_unit"
+            android:summary="@string/pref_floating_show_unit_summary"
+            android:defaultValue="true" />
+
+        <SeekBarPreference
+            android:key="floating_font_size"
+            android:title="@string/pref_floating_size_title"
+            android:defaultValue="13"
+            android:max="96"
+            app:min="8"
+            app:showSeekBarValue="true" />
+        <Preference android:key="floating_background_hsl" android:title="@string/pref_floating_background_color" />
+
+        <SeekBarPreference
+            android:key="floating_background_padding"
+            android:title="@string/pref_floating_background_padding"
+            android:defaultValue="0"
+            android:max="24"
+            app:min="0"
+            app:showSeekBarValue="true" />
+
+        <SeekBarPreference
+            android:key="floating_background_opacity"
+            android:title="@string/pref_floating_background_opacity"
+            android:defaultValue="50"
+            android:max="100"
+            app:min="0"
+            app:showSeekBarValue="true" />
+
+        <SwitchPreferenceCompat
+            android:key="floating_border_enabled"
+            android:title="@string/pref_floating_border_enabled"
+            android:defaultValue="false" />
+        <Preference android:key="floating_border_hsl" android:title="@string/pref_floating_border_color" />
+
+        <Preference
+            android:key="floating_overlay_permission"
+            android:title="@string/pref_floating_permission_title"
+            android:summary="@string/pref_floating_permission_summary" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/pref_category_backup"
+        app:iconSpaceReserved="true">
+
+        <Preference
+            android:key="backup_settings"
+            android:title="@string/pref_backup_settings_title"
+            android:summary="@string/pref_backup_settings_summary" />
+
+        <Preference
+            android:key="restore_settings"
+            android:title="@string/pref_restore_settings_title"
+            android:summary="@string/pref_restore_settings_summary" />
 
     </PreferenceCategory>
 

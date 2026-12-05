@@ -28,8 +28,8 @@ android {
         applicationId = "com.netstat.speedmonitor"
         minSdk = 28
         targetSdk = 36
-        versionCode = 8
-        versionName = "1.4.0"
+        versionCode = 1
+        versionName = "1.0.0"
     }
 
     buildTypes {
@@ -62,9 +62,7 @@ dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")
-    implementation("androidx.constraintlayout:constraintlayout:2.2.0")
     implementation("androidx.preference:preference-ktx:1.2.1")
-    implementation("androidx.lifecycle:lifecycle-service:2.8.7")
     
     // In-App Review
     implementation("com.google.android.play:review-ktx:2.0.2")

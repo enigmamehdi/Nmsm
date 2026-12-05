@@ -27,6 +27,14 @@ class SpeedGraphView @JvmOverloads constructor(
     private val maxDataPoints = 80
     var showDownload = true
     var showUpload = true
+    private var displayBase = 1000
+    private var displayBits = false
+
+    fun setDisplayOptions(base: Int, bits: Boolean) {
+        displayBase = if (base == 1024) 1024 else 1000
+        displayBits = bits
+        invalidate()
+    }
 
     private val dp = resources.displayMetrics.density
 
@@ -104,7 +112,7 @@ class SpeedGraphView @JvmOverloads constructor(
         val graphHeight = graphBottom - graphTop
 
         val allValues = downloadData + uploadData
-        val maxValue = (allValues.maxOrNull() ?: 0f).coerceAtLeast(1024f)
+        val maxValue = (allValues.maxOrNull() ?: 0f).coerceAtLeast(displayBase.toFloat())
 
         drawGrid(canvas, graphLeft, graphTop, graphRight, graphHeight, maxValue)
 
@@ -151,10 +159,12 @@ class SpeedGraphView @JvmOverloads constructor(
     }
 
     private fun formatGridLabel(bytesPerSecond: Float): String {
+        val radix = displayBase.toFloat()
+        val value = bytesPerSecond * if (displayBits) 8f else 1f
         return when {
-            bytesPerSecond >= 1_000_000 -> String.format("%.0fM", bytesPerSecond / 1_000_000)
-            bytesPerSecond >= 1_000 -> String.format("%.0fK", bytesPerSecond / 1_000)
-            else -> String.format("%.0fB", bytesPerSecond)
+            value >= radix * radix -> String.format("%.0fM", value / (radix * radix))
+            value >= radix -> String.format("%.0fK", value / radix)
+            else -> String.format("%.0f%s", value, if (displayBits) "b" else "B")
         }
     }
 
