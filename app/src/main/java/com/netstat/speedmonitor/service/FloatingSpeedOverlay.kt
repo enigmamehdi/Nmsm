@@ -53,7 +53,7 @@ class FloatingSpeedOverlay(private val context: Context) {
             else prefs.getString(if (isDown) "floating_download_y_manual" else "floating_upload_y_manual", null)?.toIntOrNull() ?: legacyY
         val view = TextView(context).apply {
             setPadding(dp(8), dp(6), dp(8), dp(6))
-            textSize = prefs.getInt("floating_font_size", 22).coerceIn(1, 48).toFloat()
+            textSize = prefs.getInt("floating_font_size", 22).coerceIn(8, 96).toFloat()
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             background = background(prefs)
             elevation = dp(8).toFloat()
