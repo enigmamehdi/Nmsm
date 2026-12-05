@@ -27,10 +27,14 @@ class FloatingSpeedOverlay(private val context: Context) {
     private var upLp: WindowManager.LayoutParams? = null
     private var downSpeed = 0.0
     private var upSpeed = 0.0
+    private var downVisible = true
+    private var upVisible = true
 
-    fun update(downloadSpeed: Double, uploadSpeed: Double) {
+    fun update(downloadSpeed: Double, uploadSpeed: Double, minimumBytesPerSecond: Double = 0.0) {
         downSpeed = downloadSpeed
         upSpeed = uploadSpeed
+        downVisible = downloadSpeed >= minimumBytesPerSecond
+        upVisible = uploadSpeed >= minimumBytesPerSecond
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         if (!prefs.getBoolean("floating_overlay_enabled", false) || !Settings.canDrawOverlays(context)) {
             remove()
@@ -110,14 +114,14 @@ class FloatingSpeedOverlay(private val context: Context) {
             val padding = dp(prefs.getInt("floating_background_padding", 0).coerceIn(0, 24))
             setPadding(padding, padding, padding, padding)
             background = this@FloatingSpeedOverlay.background(prefs)
-            visibility = if (showDown) View.VISIBLE else View.GONE
+            visibility = if (showDown && downVisible) View.VISIBLE else View.GONE
         }
         upView?.apply {
             text = composeLabel(upMark, formatted(upSpeed), speedColor(prefs, false), arrowColor(prefs, false))
             setTextColor(speedColor(prefs, false))
             textSize = prefs.getInt("floating_font_size", 22).coerceIn(1, 48).toFloat()
             background = this@FloatingSpeedOverlay.background(prefs)
-            visibility = if (showUp) View.VISIBLE else View.GONE
+            visibility = if (showUp && upVisible) View.VISIBLE else View.GONE
         }
         // Each label has independent X/Y coordinates. Horizontal layout only supplies
         // the initial upload position; the user can then position both labels freely.
