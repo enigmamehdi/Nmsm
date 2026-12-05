@@ -70,11 +70,22 @@ class SettingsFragment : PreferenceFragmentCompat() {
             }
         }
 
-        listOf("speed_base", "speed_measure", "speed_min_threshold", "arrow_style")
+        listOf("speed_base", "speed_measure", "arrow_style")
             .forEach { key ->
                 findPreference<ListPreference>(key)?.summaryProvider =
                     ListPreference.SimpleSummaryProvider.getInstance()
             }
+
+        findPreference<EditTextPreference>("speed_min_bytes_per_second")?.apply {
+            summary = "${prefs.getString("speed_min_bytes_per_second", "0") ?: "0"} B/s"
+            setOnPreferenceChangeListener { preference, value ->
+                val entered = (value as? String)?.trim() ?: return@setOnPreferenceChangeListener false
+                val bytesPerSecond = entered.toLongOrNull()?.takeIf { it >= 0L }
+                    ?: return@setOnPreferenceChangeListener false
+                preference.summary = "$bytesPerSecond B/s"
+                true
+            }
+        }
 
         colors.forEach { setting ->
             findPreference<Preference>(setting.key)?.let { preference ->
