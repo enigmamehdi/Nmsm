@@ -11,6 +11,7 @@ import android.net.TrafficStats
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.netstat.speedmonitor.R
@@ -24,7 +25,6 @@ class NetworkMonitorService : Service() {
         const val ACTION_SPEED_UPDATE = "com.netstat.speedmonitor.SPEED_UPDATE"
         const val EXTRA_DOWNLOAD_SPEED = "download_speed"
         const val EXTRA_UPLOAD_SPEED = "upload_speed"
-        private const val ZERO_THRESHOLD = 3 // Show 0 after this many consecutive zero readings
 
         fun start(context: Context) {
             val intent = Intent(context, NetworkMonitorService::class.java)
@@ -41,11 +41,6 @@ class NetworkMonitorService : Service() {
     private var lastTxBytes = 0L
     private var lastTime = 0L
 
-    // Hold last non-zero values to prevent jumping to 0
-    private var lastNonZeroDownload = 0.0
-    private var lastNonZeroUpload = 0.0
-    private var downloadZeroCount = 0
-    private var uploadZeroCount = 0
     private lateinit var floatingOverlay: FloatingSpeedOverlay
 
     private val updateRunnable =
@@ -66,7 +61,7 @@ class NetworkMonitorService : Service() {
         floatingOverlay = FloatingSpeedOverlay(this)
         lastRxBytes = TrafficStats.getTotalRxBytes()
         lastTxBytes = TrafficStats.getTotalTxBytes()
-        lastTime = System.currentTimeMillis()
+        lastTime = SystemClock.elapsedRealtime()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -99,30 +94,20 @@ class NetworkMonitorService : Service() {
     private fun updateSpeeds() {
         val currentRxBytes = TrafficStats.getTotalRxBytes()
         val currentTxBytes = TrafficStats.getTotalTxBytes()
-        val currentTime = System.currentTimeMillis()
+        val currentTime = SystemClock.elapsedRealtime()
 
         val timeDiff = (currentTime - lastTime) / 1000.0
         if (timeDiff > 0) {
-            val rawDownloadSpeed = (currentRxBytes - lastRxBytes) / timeDiff
-            val rawUploadSpeed = (currentTxBytes - lastTxBytes) / timeDiff
-
-            // Apply hold-last-value logic to prevent jumping to 0
-            val downloadSpeed =
-                    if (rawDownloadSpeed > 0) {
-                        downloadZeroCount = 0
-                        lastNonZeroDownload = rawDownloadSpeed
-                        rawDownloadSpeed
-                    } else {
-                        downloadZeroCount++
-                        if (downloadZeroCount >= ZERO_THRESHOLD) 0.0 else lastNonZeroDownload
-                    }
-
-            val uploadSpeed =
-                    if (rawUploadSpeed > 0) {
-                        uploadZeroCount = 0
-                        lastNonZeroUpload = rawUploadSpeed
-                        rawUploadSpeed
-                    } else {
+            val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
+            val minimumKbPerSecond = (prefs.getString("speed_min_threshold", "0") ?: "0")
+                .toIntOrNull()?.coerceIn(0, 100) ?: 0
+            val minimumBytesPerSecond = minimumKbPerSecond * 1024.0
+            val rxDelta = currentRxBytes - lastRxBytes
+            val txDelta = currentTxBytes - lastTxBytes
+            val rawDownloadSpeed = if (rxDelta >= 0) rxDelta / timeDiff else 0.0
+            val rawUploadSpeed = if (txDelta >= 0) txDelta / timeDiff else 0.0
+            val downloadSpeed = if (rawDownloadSpeed >= minimumBytesPerSecond) rawDownloadSpeed else 0.0
+            val uploadSpeed = if (rawUploadSpeed >= minimumBytesPerSecond) rawUploadSpeed else 0.0 else {
                         uploadZeroCount++
                         if (uploadZeroCount >= ZERO_THRESHOLD) 0.0 else lastNonZeroUpload
                     }
