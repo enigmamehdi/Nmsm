@@ -105,15 +105,21 @@ class NetworkMonitorService : Service() {
             val txDelta = currentTxBytes - lastTxBytes
             val rawDownloadSpeed = if (rxDelta >= 0) rxDelta / timeDiff else 0.0
             val rawUploadSpeed = if (txDelta >= 0) txDelta / timeDiff else 0.0
-            val downloadSpeed = if (rawDownloadSpeed >= minimumBytesPerSecond) rawDownloadSpeed else 0.0
-            val uploadSpeed = if (rawUploadSpeed >= minimumBytesPerSecond) rawUploadSpeed else 0.0
+            val downloadVisible = rawDownloadSpeed >= minimumBytesPerSecond
+            val uploadVisible = rawUploadSpeed >= minimumBytesPerSecond
+            val downloadSpeed = if (downloadVisible) rawDownloadSpeed else 0.0
+            val uploadSpeed = if (uploadVisible) rawUploadSpeed else 0.0
 
-            floatingOverlay.update(downloadSpeed, uploadSpeed)
+            // Keep sampling traffic so the threshold can be detected, but suppress
+            // the corresponding overlay label and UI value while it is below the limit.
+            floatingOverlay.update(rawDownloadSpeed, rawUploadSpeed, minimumBytesPerSecond)
             // Broadcast speed update to MainActivity
             val updateIntent =
                     Intent(ACTION_SPEED_UPDATE).apply {
                         putExtra(EXTRA_DOWNLOAD_SPEED, downloadSpeed)
                         putExtra(EXTRA_UPLOAD_SPEED, uploadSpeed)
+                        putExtra("download_visible", downloadVisible)
+                        putExtra("upload_visible", uploadVisible)
                     }
             LocalBroadcastManager.getInstance(this).sendBroadcast(updateIntent)
         }
