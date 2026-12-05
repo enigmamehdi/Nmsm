@@ -29,10 +29,12 @@ class FloatingSpeedOverlay(private val context: Context) {
     private var upSpeed = 0.0
     private var downVisible = true
     private var upVisible = true
+    private var currentNetworkIsWifi: Boolean? = null
 
     fun update(downloadSpeed: Double, uploadSpeed: Double, minimumBytesPerSecond: Double = 0.0, isWifi: Boolean? = null) {
         downSpeed = downloadSpeed
         upSpeed = uploadSpeed
+        currentNetworkIsWifi = isWifi
         downVisible = downloadSpeed >= minimumBytesPerSecond
         upVisible = uploadSpeed >= minimumBytesPerSecond
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
@@ -108,7 +110,7 @@ class FloatingSpeedOverlay(private val context: Context) {
             return if (showUnit) value else value.substringBefore(" ")
         }
         downView?.apply {
-            text = composeLabel(downMark, formatted(downSpeed), speedColor(prefs, true, isWifi), arrowColor(prefs, true, isWifi))
+            text = composeLabel(downMark, formatted(downSpeed), speedColor(prefs, true, currentNetworkIsWifi), arrowColor(prefs, true, currentNetworkIsWifi))
             setTextColor(speedColor(prefs, true, isWifi))
             textSize = prefs.getInt("floating_font_size", 22).coerceIn(1, 48).toFloat()
             val padding = dp(prefs.getInt("floating_background_padding", 0).coerceIn(0, 24))
@@ -117,7 +119,7 @@ class FloatingSpeedOverlay(private val context: Context) {
             visibility = if (showDown && downVisible) View.VISIBLE else View.GONE
         }
         upView?.apply {
-            text = composeLabel(upMark, formatted(upSpeed), speedColor(prefs, false, isWifi), arrowColor(prefs, false, isWifi))
+            text = composeLabel(upMark, formatted(upSpeed), speedColor(prefs, false, currentNetworkIsWifi), arrowColor(prefs, false, currentNetworkIsWifi))
             setTextColor(speedColor(prefs, false, isWifi))
             textSize = prefs.getInt("floating_font_size", 22).coerceIn(1, 48).toFloat()
             background = this@FloatingSpeedOverlay.background(prefs)
